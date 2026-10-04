@@ -1,6 +1,6 @@
 # Crisp DSH
 
-> **DeepSeek Harness (dsh)** integration for Obsidian with frosted glass UI, hover navigation, and native note workflows.
+> **DeepSeek Harness (dsh)** integration for Obsidian with a translucent card UI, hover navigation, and native note workflows.
 
 Part of the **Crisp Series** for Obsidian by [letschips](https://github.com/letschips).
 
@@ -18,7 +18,7 @@ Part of the **Crisp Series** for Obsidian by [letschips](https://github.com/lets
 - **📐 Responsive Sidebar Header**: Narrow sidebars keep the internal sidebar toggle and live status visible while moving secondary actions into a keyboard-friendly native menu.
 - **♿ Accessible Interaction**: Action buttons expose clear labels and pressed states, connection status is announced politely, focus rings stay visible, and reduced-motion preferences are respected.
 - **🟢 Live Status & Latency Pill**: Real-time status badge monitoring `http://127.0.0.1:3080` with response latency and offline recovery card.
-- **🎨 Crisp Frosted Glass Card**: Crafted with 14px smooth squircle corners, ambient light gradient, capsule action buttons, and full dark/light theme adaptability.
+- **🎨 Crisp Translucent Card**: Crafted with 14px smooth squircle corners, ambient light gradient, capsule action buttons, and full dark/light theme adaptability. Uses semi-opaque fills without CSS backdrop blur, so translucent Obsidian windows stay crisp.
 - **🛡️ 100% Free & Local-First**: Completely free to use with no license activation required. Loopback addresses are enforced by default; remote servers require an explicit opt-in.
 
 ### DSH compatibility boundary
