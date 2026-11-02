@@ -1683,10 +1683,10 @@ class CrispDshSettingTab extends PluginSettingTab {
     const { containerEl } = this;
     containerEl.empty();
 
-    new Setting(containerEl)
-      .setName("Crisp DSH")
-      .setDesc("DeepSeek Harness 悬浮卡片工作台视觉与服务配置")
-      .setHeading();
+    const brandHeader = containerEl.createDiv({ cls: "crisp-brand-header" });
+    obsidian.setIcon(brandHeader.createDiv({ cls: "crisp-brand-logo" }), CRISP_DSH_ICON_ID);
+    brandHeader.createEl("h2", { text: "Crisp DSH" });
+    containerEl.createEl("p", { text: "在笔记里，直接问 AI", cls: "crisp-brand-slogan" });
 
     // 1. Visual & Layout
     const visualCard = containerEl.createEl("details", { cls: "crisp-dsh-setting-card" });
