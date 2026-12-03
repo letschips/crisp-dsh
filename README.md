@@ -10,7 +10,7 @@ Part of the **Crisp Series** for Obsidian by [letschips](https://github.com/lets
 
 - **🐳 Native Right Sidebar Workspace**: Seamlessly embeds DeepSeek Harness Web interface (`http://127.0.0.1:3080`) directly into Obsidian's right sidebar.
 - **⚡ Smart Hover Navigation Rail**: Automatically tucks away the internal left icon rail to give 100% full width to your chat and input box. Hovering near the left edge smoothly reveals the navigation drawer.
-- **✍️ Obsidian Context Bridge**: Select text in a markdown note, right-click `在 Crisp DSH 中引用选中文本`, or choose files/folders from the native action menu. The selected references stay visible in a removable context tray and are copied as explicit context for pasting into DSH.
+- **✍️ Obsidian Context Bridge**: Select text in a markdown note, right-click `Quote selection in Crisp DSH` (`在 Crisp DSH 中引用选中文本` in Chinese), or choose files/folders from the native action menu. The selected references stay visible in a removable context tray and are copied as explicit context for pasting into DSH.
 - **📥 Confirmed Session Export**: Click `📥` to choose the exact DSH session to export. The plugin reads DeepSeek Harness's authenticated `GET /api/session.export` ZIP route and converts the root JSONL log to Markdown. Re-exporting the same session refreshes only its managed transcript block while preserving human notes and its stable ID.
 - **🗂️ Bounded Research Export**: Research-card mode reads a bounded recent window through DSH's official `session/page` API, while full-evidence mode preserves the complete JSONL files from the official ZIP export.
 - **🚀 Managed DSH Startup**: The offline card, command palette, and view actions can start the official `dsh --profile web` surface without shell evaluation or duplicate startup when a service is already reachable.
@@ -19,6 +19,7 @@ Part of the **Crisp Series** for Obsidian by [letschips](https://github.com/lets
 - **♿ Accessible Interaction**: Action buttons expose clear labels and pressed states, connection status is announced politely, focus rings stay visible, and reduced-motion preferences are respected.
 - **🟢 Live Status & Latency Pill**: Real-time status badge monitoring `http://127.0.0.1:3080` with response latency and offline recovery card.
 - **🎨 Crisp Translucent Card**: Crafted with 14px smooth squircle corners, ambient light gradient, capsule action buttons, and full dark/light theme adaptability. Uses semi-opaque fills without CSS backdrop blur, so translucent Obsidian windows stay crisp.
+- **🌐 Interface Language**: Follows Obsidian: English, Simplified Chinese and Traditional Chinese (zh-TW). Exported notes and the context sent to DSH are not translated.
 - **🛡️ 100% Free & Local-First**: Completely free to use with no license activation required. Loopback addresses are enforced by default; remote servers require an explicit opt-in.
 
 ### DSH compatibility boundary

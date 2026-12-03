@@ -8,6 +8,48 @@ var obsidian = require("obsidian");
 const { Plugin, ItemView, PluginSettingTab, FuzzySuggestModal, Menu, Setting, Notice, requestUrl, normalizePath } = obsidian;
 const { spawn } = require("child_process");
 const addIcon = obsidian.addIcon || (() => {});
+
+// 界面语言跟随 Obsidian：简体中文、繁体中文显示对应的中文，其他语言显示英文；读不到（测试）时用简体中文。
+// 繁体：Obsidian 的繁體中文是 zh-TW；系统语言回退时还可能是 zh-HK / zh-Hant-*。
+const UI_LANGUAGE = (() => {
+  try {
+    if (typeof obsidian.getLanguage === "function") return String(obsidian.getLanguage() || "en");
+    return String(window.localStorage.getItem("language") || "en");
+  } catch (_) {
+    return "zh";
+  }
+})();
+const UI_ZH = /^zh\b/i.test(UI_LANGUAGE);
+const UI_HANT = UI_ZH && /^zh[-_](tw|hk|mo|hant)\b/i.test(UI_LANGUAGE);
+const UI_LOCALE = UI_ZH ? (UI_HANT ? "zh-TW" : "zh-CN") : "en-US";
+/* 繁体文案由简体文案转出来（OpenCC s2twp：台湾正体 + 台湾用语），表由 scripts/gen-hant.cjs 生成，只收源码里用到的字词。
+   分两段按最长匹配替换：s 简→繁，t 台湾用语。插值进来的内容（文件名、标签）也会被转，只影响显示；
+   写进笔记的内容、发给 DSH 的上下文、DSH 返回的原文都不要经过它。 */
+const HANT_TABLE = /* crisp-hant:begin */{"fp":"9270f23dcd11b9e3","s":"与 與|丢 丟|为 爲|义 義|于 於|仅 僅|从 從|仓 倉|仓库 保管庫|会 會|体 體|侧 側|修改 修改|偿 償|关 關|内 內|册 冊|写 寫|减 減|凑 湊|出使 出使|出没 出沒|出的 出的|击 擊|分钟 分鐘|前台 前台|务 務|动 動|区 區|协 協|协同 協同|历 歷|历史 歷史|压 壓|参 參|参考 參考|发 發|发送 發送|叠 疊|只读 只讀|史游 史游|后 後|后台 後台|后续 後續|启 啓|命令 指令|唤 喚|围 圍|图 圖|地址 位址|坏 壞|块 塊|基于 基於|处 處|处于 處於|复 復|复制 複製|头 頭|夹 夾|实 實|实录 實錄|宽 寬|对 對|导 導|导出 導出|将 將|布局 佈局|带 帶|并 並|库 庫|开 開|当 當|当前 目前|录 錄|径 徑|待发 待發|态 態|总 總|悬 懸|户 戶|折叠 摺疊|护 護|拟 擬|择 擇|损 損|换 換|据 據|控制 控制|提炼 提煉|数 數|数据 數據|无 無|日志 日誌|旧 舊|时 時|明确 明確|显 顯|智能体 智慧代理|机 機|权 權|权限 權限|条 條|来 來|标 標|栏 欄|核心 核心|检 檢|沉淀 沉澱|没 沒|注册 註冊|测 測|浏 瀏|淀 澱|游 遊|游标 遊標|滑出 滑出|满 滿|点 點|炼 煉|状 狀|现 現|界面 界面|的历 的歷|盖 蓋|目录 目錄|码 碼|确 確|确认 確認|离 離|端口 連接埠|笔 筆|系统 系統|紧 緊|线 線|终 終|经 經|结 結|给 給|统 統|绪 緒|续 續|缩 縮|自定义 自訂|节 節|范 範|范围 範圍|荐 薦|补 補|覆盖 覆蓋|观 觀|视 視|览 覽|觉 覺|认 認|让 讓|记 記|许 許|设 設|证 證|证据 證據|识 識|试 試|话 話|询 詢|该 該|说 說|请 請|读 讀|调 調|败 敗|贴 貼|跃 躍|转 轉|轮 輪|载 載|辑 輯|输 輸|输出 輸出|边 邊|达 達|过 過|运 運|返回 返回|进 進|远 遠|连 連|迟 遲|退出 退出|选 選|逻 邏|里 裏|重复 重複|鉴 鑑|钟 鍾|钮 鈕|链 鏈|链接 鏈接|键 鍵|闭 閉|问 問|间 間|隐 隱|面板 面板|页 頁|页面 頁面|顶 頂|项 項|顺 順|预 預|题 題|额 額","t":"代碼 程式碼|位址 位址|保存 儲存|保管庫 保管庫|刷新 重新整理|前台 前台|剪貼板 剪貼簿|卸載 解除安裝|啓 啟|圖標 圖示|導出 匯出|後台 後台|打開 開啟|指令 指令|插件 外掛|支持 支援|數據 資料|文件 檔案|文件夾 資料夾|文本 文字|智慧代理 智慧代理|智能 智慧|權限 權限|消息 訊息|爲 為|用戶 使用者|界面 介面|發送 傳送|目前 目前|粘貼 貼上|自訂 自訂|裏 裡|設置 設定|通過 透過|連接 連線|連接埠 連接埠|運行 執行|遠程 遠端|鏈接 連結|面板 面板|默認 預設|點擊 點選|鼠標 滑鼠"}/* crisp-hant:end */;
+let hantStages = null;
+function toHant(text) {
+  if (typeof text !== "string" || !/\p{Script=Han}/u.test(text)) return text;
+  if (!hantStages) {
+    hantStages = [HANT_TABLE.s, HANT_TABLE.t].map((packed) => {
+      const map = new Map();
+      for (const entry of String(packed || "").split("|")) { const [k, v] = entry.split(" "); if (k && v) map.set(k, v); }
+      return { map, max: Math.max(1, ...[...map.keys()].map((k) => k.length)) };
+    });
+  }
+  for (const { map, max } of hantStages) {
+    let out = "";
+    for (let i = 0; i < text.length;) {
+      let n = Math.min(max, text.length - i);
+      for (; n > 0 && !map.has(text.substr(i, n)); n--);
+      if (n) { out += map.get(text.substr(i, n)); i += n; } else { out += text[i]; i++; }
+    }
+    text = out;
+  }
+  return text;
+}
+/** 简体文案按界面语言出简体或繁体：不经过 t 的中文显示用它包一下。 */
+const zhText = (zh) => (UI_HANT ? toHant(zh) : zh);
+const t = (zh, en) => (UI_ZH ? zhText(zh) : en);
 const CRISP_DSH_ICON_ID = "crisp-dsh";
 const CRISP_DSH_FLIP_ICON_ID = "crisp-dsh-flip";
 
@@ -46,6 +88,14 @@ const DEFAULT_SETTINGS = {
   subtitleText: "让智能体在笔记中协同探索"
 };
 
+// 副标题还是出厂的中文默认值时，随界面语言显示；用户改过的原样显示。
+function subtitleDisplay(text) {
+  const value = String(text || "").trim();
+  return !value || value === DEFAULT_SETTINGS.subtitleText
+    ? t(DEFAULT_SETTINGS.subtitleText, "Let agents explore alongside your notes")
+    : value;
+}
+
 // DeepSeek Official Color SVG & Crisp Icons
 const ICONS = {
   dsh: `<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M16 10.5C16 11.3284 15.5523 12 15 12C14.4477 12 14 11.3284 14 10.5C14 9.67157 14.4477 9 15 9C15.5523 9 16 9.67157 16 10.5Z" fill="currentColor"></path><path d="M10 10.5C10 11.3284 9.55229 12 9 12C8.44772 12 8 11.3284 8 10.5C8 9.67157 8.44772 9 9 9C9.55229 9 10 9.67157 10 10.5Z" fill="currentColor"></path><path fill-rule="evenodd" clip-rule="evenodd" d="M11.9426 1.25H12.0574C14.3658 1.24999 16.1748 1.24998 17.5863 1.43975C19.031 1.63399 20.1711 2.03933 21.0659 2.93414C21.9607 3.82895 22.366 4.96897 22.5603 6.41371C22.75 7.82519 22.75 9.63423 22.75 11.9426V12.0574C22.75 14.3658 22.75 16.1748 22.5603 17.5863C22.366 19.031 21.9607 20.1711 21.0659 21.0659C20.1711 21.9607 19.031 22.366 17.5863 22.5603C16.1748 22.75 14.3658 22.75 12.0574 22.75H11.9426C9.63423 22.75 7.82519 22.75 6.41371 22.5603C4.96897 22.366 3.82895 21.9607 2.93414 21.0659C2.03933 20.1711 1.63399 19.031 1.43975 17.5863C1.24998 16.1748 1.24999 14.3658 1.25 12.0574V11.9426C1.24999 9.63423 1.24998 7.82519 1.43975 6.41371C1.63399 4.96897 2.03933 3.82895 2.93414 2.93414C3.82895 2.03933 4.96897 1.63399 6.41371 1.43975C7.82519 1.24998 9.63423 1.24999 11.9426 1.25ZM6.61358 2.92637C5.33517 3.09825 4.56445 3.42514 3.9948 3.9948C3.42514 4.56445 3.09825 5.33517 2.92637 6.61358C2.75159 7.91356 2.75 9.62177 2.75 12C2.75 14.3782 2.75159 16.0864 2.92637 17.3864C3.09825 18.6648 3.42514 19.4355 3.9948 20.0052C4.56445 20.5749 5.33517 20.9018 6.61358 21.0736C7.91356 21.2484 9.62177 21.25 12 21.25C14.3782 21.25 16.0864 21.2484 17.3864 21.0736C18.6648 20.9018 19.4355 20.5749 20.0052 20.0052C20.5749 19.4355 20.9018 18.6648 21.0736 17.3864C21.2484 16.0864 21.25 14.3782 21.25 12C21.25 9.62177 21.2484 7.91356 21.0736 6.61358C20.9018 5.33517 20.5749 4.56445 20.0052 3.9948C19.4355 3.42514 18.6648 3.09825 17.3864 2.92637C16.0864 2.75159 14.3782 2.75 12 2.75C9.62177 2.75 7.91356 2.75159 6.61358 2.92637ZM8.25 16C8.25 15.5858 8.58579 15.25 9 15.25H15C15.4142 15.25 15.75 15.5858 15.75 16C15.75 16.4142 15.4142 16.75 15 16.75H9C8.58579 16.75 8.25 16.4142 8.25 16Z" fill="currentColor"></path></svg>`,
@@ -82,20 +132,20 @@ function isLoopbackHostname(hostname) {
 
 function normalizeAllowedServerUrl(rawUrl, allowRemoteServer = false) {
   const normalized = normalizeServerUrl(rawUrl);
-  if (!normalized) throw new Error("未配置 DSH 服务地址");
+  if (!normalized) throw new Error(t("未配置 DSH 服务地址", "DSH server address is not set"));
 
   let parsed;
   try {
     parsed = new URL(normalized);
   } catch (error) {
-    throw new Error("DSH 服务地址格式无效");
+    throw new Error(t("DSH 服务地址格式无效", "Invalid DSH server address"));
   }
 
   if (!['http:', 'https:'].includes(parsed.protocol)) {
-    throw new Error("DSH 服务地址仅支持 HTTP 或 HTTPS");
+    throw new Error(t("DSH 服务地址仅支持 HTTP 或 HTTPS", "The DSH server address must use HTTP or HTTPS"));
   }
   if (!allowRemoteServer && !isLoopbackHostname(parsed.hostname)) {
-    throw new Error("默认仅允许本机 DSH 服务；如需远程连接，请先启用远程地址选项");
+    throw new Error(t("默认仅允许本机 DSH 服务；如需远程连接，请先启用远程地址选项", "Only the local DSH service is allowed by default. Enable the remote server option to connect elsewhere"));
   }
   return parsed.href;
 }
@@ -272,7 +322,7 @@ class DshSessionIndex {
 function parseDshLaunchCommand(rawCommand) {
   const command = String(rawCommand || "").trim();
   if (!command || /[;&|><`$(){}]/u.test(command)) {
-    throw new Error("仅支持官方 DSH Web 启动命令，且不允许 shell 拼接符");
+    throw new Error(t("仅支持官方 DSH Web 启动命令，且不允许 shell 拼接符", "Only the official DSH web launch command is supported, without shell operators"));
   }
 
   const tokens = [];
@@ -282,7 +332,7 @@ function parseDshLaunchCommand(rawCommand) {
     tokens.push(match[1] ?? match[2] ?? match[3]);
   }
   if (!tokens.length) {
-    throw new Error("仅支持官方 DSH Web 启动命令");
+    throw new Error(t("仅支持官方 DSH Web 启动命令", "Only the official DSH web launch command is supported"));
   }
 
   const executable = String(tokens[0]).split(/[\\/]/u).pop();
@@ -292,7 +342,7 @@ function parseDshLaunchCommand(rawCommand) {
   const isDsh = executable === "dsh"
     && (tokens[1] === "web" || (tokens[1] === "--profile" && tokens[2] === "web"));
   if (!isNpx && !isDsh) {
-    throw new Error("仅支持官方 DSH Web 启动命令");
+    throw new Error(t("仅支持官方 DSH Web 启动命令", "Only the official DSH web launch command is supported"));
   }
 
   const args = tokens.slice(1);
@@ -309,11 +359,11 @@ function buildDshSessionPageRequest(session, maxMessages) {
   const sessionId = String(session?.sessionId || "");
   const throughSeq = Number(session?.projections?.asOfSeq);
   if (!sessionId || !Number.isSafeInteger(throughSeq) || throughSeq < 0) {
-    throw new Error("DSH 会话缺少可读取的历史游标");
+    throw new Error(t("DSH 会话缺少可读取的历史游标", "The DSH session has no readable history cursor"));
   }
   const boundedLimit = Number(maxMessages);
   if (!Number.isSafeInteger(boundedLimit) || boundedLimit <= 0) {
-    throw new Error("DSH 会话分页条数无效");
+    throw new Error(t("DSH 会话分页条数无效", "Invalid DSH session page size"));
   }
   return {
     request: {
@@ -351,7 +401,7 @@ function parseSessionLogArchive(arrayBuffer) {
       break;
     }
   }
-  if (eocdOffset < 0) throw new Error("DSH 会话导出不是有效的 ZIP 文件");
+  if (eocdOffset < 0) throw new Error(t("DSH 会话导出不是有效的 ZIP 文件", "The DSH session export is not a valid ZIP file"));
 
   const entryCount = readU16(eocdOffset + 10);
   const centralDirectoryOffset = readU32(eocdOffset + 16);
@@ -359,7 +409,7 @@ function parseSessionLogArchive(arrayBuffer) {
   const entries = [];
   let offset = centralDirectoryOffset;
   for (let index = 0; index < entryCount; index++) {
-    if (readU32(offset) !== centralSignature) throw new Error("DSH 会话导出 ZIP 目录损坏");
+    if (readU32(offset) !== centralSignature) throw new Error(t("DSH 会话导出 ZIP 目录损坏", "The DSH session export ZIP directory is corrupted"));
     const compression = readU16(offset + 10);
     const compressedSize = readU32(offset + 20);
     const fileNameLength = readU16(offset + 28);
@@ -370,7 +420,7 @@ function parseSessionLogArchive(arrayBuffer) {
     offset += 46 + fileNameLength + extraLength + commentLength;
 
     if (!/(?:^|\/)session(?:\.v\d+)?\.jsonl$/u.test(fileName)) continue;
-    if (readU32(localOffset) !== localSignature) throw new Error("DSH 会话导出 ZIP 文件头损坏");
+    if (readU32(localOffset) !== localSignature) throw new Error(t("DSH 会话导出 ZIP 文件头损坏", "The DSH session export ZIP header is corrupted"));
     const localNameLength = readU16(localOffset + 26);
     const localExtraLength = readU16(localOffset + 28);
     const dataStart = localOffset + 30 + localNameLength + localExtraLength;
@@ -381,11 +431,11 @@ function parseSessionLogArchive(arrayBuffer) {
     } else if (compression === 8) {
       content = new Uint8Array(require("zlib").inflateRawSync(Buffer.from(compressed)));
     } else {
-      throw new Error(`DSH 会话导出使用了不支持的 ZIP 压缩方式: ${compression}`);
+      throw new Error(t(`DSH 会话导出使用了不支持的 ZIP 压缩方式: ${compression}`, `The DSH session export uses an unsupported ZIP compression method: ${compression}`));
     }
     entries.push({ fileName, content: decoder.decode(content) });
   }
-  if (!entries.length) throw new Error("DSH 会话导出 ZIP 中没有找到根会话日志");
+  if (!entries.length) throw new Error(t("DSH 会话导出 ZIP 中没有找到根会话日志", "No root session log found in the DSH session export ZIP"));
   return entries;
 }
 
@@ -402,7 +452,7 @@ function parseSessionLogText(content) {
       const value = JSON.parse(line);
       if (value?.type !== "session") entries.push(value);
     } catch (error) {
-      throw new Error("DSH 会话日志包含无效 JSON");
+      throw new Error(t("DSH 会话日志包含无效 JSON", "The DSH session log contains invalid JSON"));
     }
   }
   return entries;
@@ -486,9 +536,9 @@ function formatObsidianContext(items) {
 }
 
 function contextItemLabel(item) {
-  if (item.kind === "folder") return `文件夹 · ${item.path}`;
-  if (item.kind === "selection") return `选区 · ${item.title || item.path}`;
-  return `笔记 · ${item.title || item.path}`;
+  if (item.kind === "folder") return t(`文件夹 · ${item.path}`, `Folder · ${item.path}`);
+  if (item.kind === "selection") return t(`选区 · ${item.title || item.path}`, `Selection · ${item.title || item.path}`);
+  return t(`笔记 · ${item.title || item.path}`, `Note · ${item.title || item.path}`);
 }
 
 function formatSessionTranscript(entries, { maxMessages } = {}) {
@@ -737,11 +787,11 @@ class DshSessionSuggestModal extends FuzzySuggestModal {
       ? sessions
       : new DshSessionIndex().replace(sessions);
     this.sessions = this.index.items;
-    this.setPlaceholder(`选择要导出的 DSH 会话（索引 ${this.sessions.length} 条）`);
+    this.setPlaceholder(t(`选择要导出的 DSH 会话（索引 ${this.sessions.length} 条）`, `Choose a DSH session to export (${this.sessions.length} indexed)`));
     this.setInstructions([
-      { command: "↑↓", purpose: "选择" },
-      { command: "↵", purpose: "确认导出" },
-      { command: "esc", purpose: "取消" }
+      { command: "↑↓", purpose: t("选择", "select") },
+      { command: "↵", purpose: t("确认导出", "export") },
+      { command: "esc", purpose: t("取消", "cancel") }
     ]);
     this.settled = false;
     this.choicePromise = new Promise((resolve) => {
@@ -755,8 +805,8 @@ class DshSessionSuggestModal extends FuzzySuggestModal {
 
   getItemText(session) {
     const updatedAt = session.updatedAt
-      ? new Date(session.updatedAt).toLocaleString()
-      : "时间未知";
+      ? new Date(session.updatedAt).toLocaleString(UI_LOCALE)
+      : t("时间未知", "Unknown time");
     return `${sessionTitle(session)} · ${updatedAt}`;
   }
 
@@ -792,11 +842,11 @@ class DshContextSuggestModal extends FuzzySuggestModal {
   constructor(app, items) {
     super(app);
     this.items = items;
-    this.setPlaceholder("选择要加入 DSH 上下文的文件或文件夹");
+    this.setPlaceholder(t("选择要加入 DSH 上下文的文件或文件夹", "Choose a file or folder to add to the DSH context"));
     this.setInstructions([
-      { command: "↑↓", purpose: "选择" },
-      { command: "↵", purpose: "加入上下文" },
-      { command: "esc", purpose: "取消" }
+      { command: "↑↓", purpose: t("选择", "select") },
+      { command: "↵", purpose: t("加入上下文", "add to context") },
+      { command: "esc", purpose: t("取消", "cancel") }
     ]);
     this.settled = false;
     this.choicePromise = new Promise((resolve) => {
@@ -1007,14 +1057,14 @@ class CrispDshView extends ItemView {
   }
 
   setupNativeHeaderActions() {
-    this.addAction(CRISP_DSH_FLIP_ICON_ID, "折叠/展开 DSH 内部侧边栏", () => this.toggleSidebar());
-    this.addAction("save", "导出最近的 DSH 会话为 Markdown 笔记", () => this.plugin.saveChatToVault());
-    this.addAction("terminal", "启动 DSH Web 服务", () => this.plugin.startDshService());
-    this.addAction("refresh-cw", "刷新 DeepSeek Harness", () => this.reload());
-    this.addAction("file-text", "复制当前笔记上下文供 Agent 使用", () => this.plugin.copyActiveNoteContext());
-    this.addAction("file-plus", "选择文件或文件夹加入 DSH 上下文", () => this.plugin.addFileContext());
-    this.addAction("external-link", "在外部浏览器中打开", () => this.plugin.openInBrowser());
-    this.addAction("settings", "Crisp DSH 设置", () => this.plugin.openSettingsTab());
+    this.addAction(CRISP_DSH_FLIP_ICON_ID, t("折叠/展开 DSH 内部侧边栏", "Collapse/expand DSH inner sidebar"), () => this.toggleSidebar());
+    this.addAction("save", t("导出最近的 DSH 会话为 Markdown 笔记", "Export a recent DSH session as a Markdown note"), () => this.plugin.saveChatToVault());
+    this.addAction("terminal", t("启动 DSH Web 服务", "Start DSH web service"), () => this.plugin.startDshService());
+    this.addAction("refresh-cw", t("刷新 DeepSeek Harness", "Reload DeepSeek Harness"), () => this.reload());
+    this.addAction("file-text", t("复制当前笔记上下文供 Agent 使用", "Copy current note context for the agent"), () => this.plugin.copyActiveNoteContext());
+    this.addAction("file-plus", t("选择文件或文件夹加入 DSH 上下文", "Add a file or folder to the DSH context"), () => this.plugin.addFileContext());
+    this.addAction("external-link", t("在外部浏览器中打开", "Open in external browser"), () => this.plugin.openInBrowser());
+    this.addAction("settings", t("Crisp DSH 设置", "Crisp DSH settings"), () => this.plugin.openSettingsTab());
   }
 
   buildHeader(container) {
@@ -1028,7 +1078,7 @@ class CrispDshView extends ItemView {
 
     const titleGroup = identity.createDiv({ cls: "crisp-dsh-identity-text" });
     titleGroup.createEl("h2", { text: "Crisp DSH" });
-    titleGroup.createEl("p", { text: this.plugin.settings.subtitleText || "让智能体在笔记中协同探索" });
+    titleGroup.createEl("p", { text: subtitleDisplay(this.plugin.settings.subtitleText) });
 
     // Right: Actions + Status Pill
     const headerRight = header.createDiv({ cls: "crisp-dsh-header-right" });
@@ -1054,7 +1104,7 @@ class CrispDshView extends ItemView {
     // Action 1: Toggle Sidebar Button
     this.sidebarToggleBtn = createBtn(
       ICONS.sidebar,
-      "切换 DSH 内部侧边栏 (满宽/展开)",
+      t("切换 DSH 内部侧边栏 (满宽/展开)", "Toggle DSH inner sidebar (full width / expanded)"),
       () => this.toggleSidebar(),
       "is-sidebar",
       this.isManualOpen
@@ -1062,24 +1112,24 @@ class CrispDshView extends ItemView {
     this.sidebarToggleBtn.setAttribute("aria-pressed", String(this.isManualOpen));
 
     // Action 2: Copy Context
-    createBtn(ICONS.context, "加入并复制当前笔记上下文", () => this.plugin.copyActiveNoteContext(), "is-context");
+    createBtn(ICONS.context, t("加入并复制当前笔记上下文", "Add and copy current note context"), () => this.plugin.copyActiveNoteContext(), "is-context");
 
     // Action 3: Save Chat to Vault
-    createBtn(ICONS.save, "导出最近的 DSH 会话为 Markdown 笔记", () => this.plugin.saveChatToVault(), "is-save");
+    createBtn(ICONS.save, t("导出最近的 DSH 会话为 Markdown 笔记", "Export a recent DSH session as a Markdown note"), () => this.plugin.saveChatToVault(), "is-save");
 
     // Action 4: Refresh
-    createBtn(ICONS.refresh, "刷新 DeepSeek Harness", () => this.reload(), "is-refresh");
+    createBtn(ICONS.refresh, t("刷新 DeepSeek Harness", "Reload DeepSeek Harness"), () => this.reload(), "is-refresh");
 
     // Action 5: External Browser
-    createBtn(ICONS.external, "在默认浏览器中打开", () => this.plugin.openInBrowser(), "is-external");
+    createBtn(ICONS.external, t("在默认浏览器中打开", "Open in default browser"), () => this.plugin.openInBrowser(), "is-external");
 
     // Action 6: Settings
-    createBtn(ICONS.settings, "Crisp DSH 设置", () => this.plugin.openSettingsTab(), "is-settings");
+    createBtn(ICONS.settings, t("Crisp DSH 设置", "Crisp DSH settings"), () => this.plugin.openSettingsTab(), "is-settings");
 
     // Narrow sidebars retain the primary action and collapse secondary actions into a native menu.
     this.overflowBtn = createBtn(
       ICONS.more,
-      "更多 DSH 操作",
+      t("更多 DSH 操作", "More DSH actions"),
       (event) => this.openOverflowMenu(event),
       "is-overflow"
     );
@@ -1090,11 +1140,11 @@ class CrispDshView extends ItemView {
       attr: {
         type: "button",
         "aria-live": "polite",
-        "aria-label": "DSH 正在连接，按下可重试"
+        "aria-label": t("DSH 正在连接，按下可重试", "DSH is connecting. Press to retry")
       }
     });
     this.statusEl.createDiv({ cls: "crisp-dsh-status-dot" });
-    this.statusTextEl = this.statusEl.createSpan({ text: "连接中..." });
+    this.statusTextEl = this.statusEl.createSpan({ text: t("连接中...", "Connecting...") });
     this.statusEl.addEventListener("click", () => this.checkConnection(false));
   }
 
@@ -1102,7 +1152,7 @@ class CrispDshView extends ItemView {
     this.contextTrayEl = container.createDiv({
       cls: "crisp-dsh-context-tray",
       attr: {
-        "aria-label": "待发送的 Obsidian 上下文",
+        "aria-label": t("待发送的 Obsidian 上下文", "Obsidian context to send"),
         "aria-live": "polite"
       }
     });
@@ -1123,33 +1173,33 @@ class CrispDshView extends ItemView {
     const top = this.contextTrayEl.createDiv({ cls: "crisp-dsh-context-tray__top" });
     top.createSpan({
       cls: "crisp-dsh-context-tray__label",
-      text: `待发送上下文 · ${contexts.length}`
+      text: t(`待发送上下文 · ${contexts.length}`, `Context to send · ${contexts.length}`)
     });
 
     const actions = top.createDiv({ cls: "crisp-dsh-context-tray__actions" });
     const copyBtn = actions.createEl("button", {
       cls: "crisp-dsh-context-tray__copy",
-      text: "复制"
+      text: t("复制", "Copy")
     });
     copyBtn.setAttribute("type", "button");
-    copyBtn.setAttribute("aria-label", "复制待发送的 Obsidian 上下文");
+    copyBtn.setAttribute("aria-label", t("复制待发送的 Obsidian 上下文", "Copy the Obsidian context to send"));
     copyBtn.addEventListener("click", async () => {
       const copied = await this.plugin.copyPendingContexts();
-      new Notice(copied ? "上下文已复制，请在 DSH 输入框中粘贴" : "无法写入剪贴板，请检查系统权限");
+      new Notice(copied ? t("上下文已复制，请在 DSH 输入框中粘贴", "Context copied. Paste it into the DSH input") : t("无法写入剪贴板，请检查系统权限", "Cannot write to the clipboard. Check system permissions"));
     });
 
     const clearBtn = actions.createEl("button", {
       cls: "crisp-dsh-context-tray__clear",
-      text: "清空"
+      text: t("清空", "Clear")
     });
     clearBtn.setAttribute("type", "button");
-    clearBtn.setAttribute("aria-label", "清空待发送的 Obsidian 上下文");
+    clearBtn.setAttribute("aria-label", t("清空待发送的 Obsidian 上下文", "Clear the Obsidian context to send"));
     clearBtn.addEventListener("click", () => this.plugin.clearPendingContexts());
 
     const list = this.contextTrayEl.createDiv({ cls: "crisp-dsh-context-tray__list" });
     for (const context of contexts) {
       const chip = list.createDiv({ cls: "crisp-dsh-context-chip" });
-      chip.setAttribute("title", context.path || context.title || "Obsidian 上下文");
+      chip.setAttribute("title", context.path || context.title || t("Obsidian 上下文", "Obsidian context"));
       chip.createSpan({
         cls: "crisp-dsh-context-chip__text",
         text: contextItemLabel(context)
@@ -1157,7 +1207,7 @@ class CrispDshView extends ItemView {
       if (context.selection) {
         chip.createSpan({
           cls: "crisp-dsh-context-chip__meta",
-          text: `${context.selection.length} 字`
+          text: t(`${context.selection.length} 字`, `${context.selection.length} chars`)
         });
       }
       const removeBtn = chip.createEl("button", {
@@ -1165,7 +1215,7 @@ class CrispDshView extends ItemView {
         text: "×"
       });
       removeBtn.setAttribute("type", "button");
-      removeBtn.setAttribute("aria-label", `移除${contextItemLabel(context)}`);
+      removeBtn.setAttribute("aria-label", t(`移除${contextItemLabel(context)}`, `Remove ${contextItemLabel(context)}`));
       removeBtn.addEventListener("click", () => this.plugin.removePendingContext(context.id));
     }
   }
@@ -1175,14 +1225,14 @@ class CrispDshView extends ItemView {
     const addItem = (icon, title, onClick) => {
       menu.addItem((item) => item.setIcon(icon).setTitle(title).onClick(onClick));
     };
-    addItem("file-text", "复制当前笔记上下文", () => this.plugin.copyActiveNoteContext());
-    addItem("file-plus", "选择文件或文件夹加入上下文", () => this.plugin.addFileContext());
-    addItem("save", "导出 DSH 会话", () => this.plugin.saveChatToVault());
-    addItem("terminal", "启动 DSH Web 服务", () => this.plugin.startDshService());
-    addItem("refresh-cw", "刷新 DeepSeek Harness", () => this.reload());
-    addItem("external-link", "在默认浏览器中打开", () => this.plugin.openInBrowser());
+    addItem("file-text", t("复制当前笔记上下文", "Copy current note context"), () => this.plugin.copyActiveNoteContext());
+    addItem("file-plus", t("选择文件或文件夹加入上下文", "Add a file or folder to the context"), () => this.plugin.addFileContext());
+    addItem("save", t("导出 DSH 会话", "Export DSH session"), () => this.plugin.saveChatToVault());
+    addItem("terminal", t("启动 DSH Web 服务", "Start DSH web service"), () => this.plugin.startDshService());
+    addItem("refresh-cw", t("刷新 DeepSeek Harness", "Reload DeepSeek Harness"), () => this.reload());
+    addItem("external-link", t("在默认浏览器中打开", "Open in default browser"), () => this.plugin.openInBrowser());
     menu.addSeparator();
-    addItem("settings", "Crisp DSH 设置", () => this.plugin.openSettingsTab());
+    addItem("settings", t("Crisp DSH 设置", "Crisp DSH settings"), () => this.plugin.openSettingsTab());
 
     const target = event?.currentTarget || this.overflowBtn;
     const rect = target?.getBoundingClientRect?.();
@@ -1282,7 +1332,7 @@ class CrispDshView extends ItemView {
       this.sidebarToggleBtn.setAttribute("aria-pressed", String(this.isManualOpen));
       this.sidebarToggleBtn.setAttribute(
         "aria-label",
-        this.isManualOpen ? "收起 DSH 内部侧边栏" : "展开 DSH 内部侧边栏"
+        this.isManualOpen ? t("收起 DSH 内部侧边栏", "Collapse DSH inner sidebar") : t("展开 DSH 内部侧边栏", "Expand DSH inner sidebar")
       );
     }
   }
@@ -1290,7 +1340,7 @@ class CrispDshView extends ItemView {
   toggleSidebar() {
     this.isManualOpen = !this.isManualOpen;
     this.applySidebarMode();
-    new Notice(this.isManualOpen ? "已展开 DSH 内部侧边栏" : "已收起 DSH 内部侧边栏 (满宽模式)");
+    new Notice(this.isManualOpen ? t("已展开 DSH 内部侧边栏", "DSH inner sidebar expanded") : t("已收起 DSH 内部侧边栏 (满宽模式)", "DSH inner sidebar collapsed (full width)"));
   }
 
   buildOfflineFallback(container) {
@@ -1313,10 +1363,10 @@ class CrispDshView extends ItemView {
     const port = this.extractPort(this.plugin.settings.serverUrl) || "3080";
 
     if (isAuth) {
-      inner.createDiv({ cls: "crisp-dsh-fallback-title", text: "DSH 服务需要启动 Token (401)" });
+      inner.createDiv({ cls: "crisp-dsh-fallback-title", text: t("DSH 服务需要启动 Token (401)", "DSH service needs its launch token (401)") });
       inner.createDiv({
         cls: "crisp-dsh-fallback-desc",
-        text: `本地服务已在端口 ${port} 启动，但启用了安全鉴权。请从终端输出中复制包含 ?token=... 的完整链接并粘贴至下方。`
+        text: t(`本地服务已在端口 ${port} 启动，但启用了安全鉴权。请从终端输出中复制包含 ?token=... 的完整链接并粘贴至下方。`, `The local service is running on port ${port} but requires authentication. Copy the full link containing ?token=... from the terminal output and paste it below.`)
       });
 
       // Quick Token / URL Form
@@ -1331,7 +1381,7 @@ class CrispDshView extends ItemView {
       const btnRow = formBox.createDiv({ cls: "crisp-dsh-quick-url-actions" });
       const pasteBtn = btnRow.createEl("button", {
         cls: "crisp-dsh-btn-secondary",
-        text: "粘贴剪贴板"
+        text: t("粘贴剪贴板", "Paste from clipboard")
       });
       pasteBtn.addEventListener("click", async () => {
         try {
@@ -1341,18 +1391,18 @@ class CrispDshView extends ItemView {
             input.focus();
           }
         } catch (e) {
-          new Notice("无法读取剪贴板，请手动粘贴");
+          new Notice(t("无法读取剪贴板，请手动粘贴", "Cannot read the clipboard. Paste manually"));
         }
       });
 
       const applyBtn = btnRow.createEl("button", {
         cls: "crisp-dsh-btn-primary",
-        text: "保存并连接"
+        text: t("保存并连接", "Save and connect")
       });
       applyBtn.addEventListener("click", async () => {
         const val = input.value.trim();
         if (!val) {
-          new Notice("请输入有效的 DSH 服务地址");
+          new Notice(t("请输入有效的 DSH 服务地址", "Enter a valid DSH server address"));
           return;
         }
         let sanitized;
@@ -1364,14 +1414,14 @@ class CrispDshView extends ItemView {
         }
         this.plugin.settings.serverUrl = sanitized;
         await this.plugin.saveSettings();
-        applyBtn.setText("连接中...");
+        applyBtn.setText(t("连接中...", "Connecting..."));
         await this.checkConnection(false);
       });
     } else {
-      inner.createDiv({ cls: "crisp-dsh-fallback-title", text: "DeepSeek Harness 未运行" });
+      inner.createDiv({ cls: "crisp-dsh-fallback-title", text: t("DeepSeek Harness 未运行", "DeepSeek Harness is not running") });
       inner.createDiv({
         cls: "crisp-dsh-fallback-desc",
-        text: "请在终端中启动本地服务，或检查服务端口设置。"
+        text: t("请在终端中启动本地服务，或检查服务端口设置。", "Start the local service in a terminal, or check the server port setting.")
       });
 
       // Command Box
@@ -1382,14 +1432,14 @@ class CrispDshView extends ItemView {
       });
 
       const copyBtn = codeBox.createEl("button", { cls: "crisp-dsh-copy-btn" });
-      copyBtn.innerHTML = `${ICONS.copy} <span>复制</span>`;
+      copyBtn.innerHTML = `${ICONS.copy} <span>${t("复制", "Copy")}</span>`;
       copyBtn.addEventListener("click", async () => {
         await navigator.clipboard.writeText(codeText.innerText);
-        copyBtn.innerHTML = `${ICONS.copy} <span>已复制!</span>`;
+        copyBtn.innerHTML = `${ICONS.copy} <span>${t("已复制!", "Copied!")}</span>`;
         setTimeout(() => {
-          copyBtn.innerHTML = `${ICONS.copy} <span>复制</span>`;
+          copyBtn.innerHTML = `${ICONS.copy} <span>${t("复制", "Copy")}</span>`;
         }, 2000);
-        new Notice("启动命令已复制到剪贴板");
+        new Notice(t("启动命令已复制到剪贴板", "Launch command copied to the clipboard"));
       });
     }
 
@@ -1398,24 +1448,24 @@ class CrispDshView extends ItemView {
 
     if (!isAuth) {
       const startBtn = actions.createEl("button", { cls: "crisp-dsh-btn-primary" });
-      startBtn.innerHTML = `${ICONS.terminal} <span>启动 DSH 服务</span>`;
+      startBtn.innerHTML = `${ICONS.terminal} <span>${t("启动 DSH 服务", "Start DSH service")}</span>`;
       startBtn.addEventListener("click", async () => {
-        startBtn.innerHTML = `<div class="crisp-dsh-loading-spinner"></div> <span>启动中...</span>`;
+        startBtn.innerHTML = `<div class="crisp-dsh-loading-spinner"></div> <span>${t("启动中...", "Starting...")}</span>`;
         await this.plugin.startDshService();
-        startBtn.innerHTML = `${ICONS.terminal} <span>启动 DSH 服务</span>`;
+        startBtn.innerHTML = `${ICONS.terminal} <span>${t("启动 DSH 服务", "Start DSH service")}</span>`;
       });
     }
 
     const retryBtn = actions.createEl("button", { cls: "crisp-dsh-btn-primary" });
-    retryBtn.innerHTML = `${ICONS.refresh} <span>重试连接</span>`;
+    retryBtn.innerHTML = `${ICONS.refresh} <span>${t("重试连接", "Retry")}</span>`;
     retryBtn.addEventListener("click", async () => {
-      retryBtn.innerHTML = `<div class="crisp-dsh-loading-spinner"></div> <span>检测中...</span>`;
+      retryBtn.innerHTML = `<div class="crisp-dsh-loading-spinner"></div> <span>${t("检测中...", "Checking...")}</span>`;
       await this.checkConnection(false);
-      retryBtn.innerHTML = `${ICONS.refresh} <span>重试连接</span>`;
+      retryBtn.innerHTML = `${ICONS.refresh} <span>${t("重试连接", "Retry")}</span>`;
     });
 
     const configBtn = actions.createEl("button", { cls: "crisp-dsh-btn-secondary" });
-    configBtn.innerHTML = `${ICONS.settings} <span>配置服务地址</span>`;
+    configBtn.innerHTML = `${ICONS.settings} <span>${t("配置服务地址", "Server settings")}</span>`;
     configBtn.addEventListener("click", () => this.plugin.openSettingsTab());
   }
 
@@ -1558,7 +1608,7 @@ class CrispDshView extends ItemView {
         if (this.iframeEl) this.iframeEl.src = "about:blank";
         this.updateStatus("auth-required");
         if (!silent) {
-          new Notice("DSH 服务需要启动 Token (401)，请在卡片中填入终端输出的完整链接");
+          new Notice(t("DSH 服务需要启动 Token (401)，请在卡片中填入终端输出的完整链接", "DSH needs its launch token (401). Paste the full link from the terminal into the card"));
         }
         return false;
       } else {
@@ -1579,28 +1629,28 @@ class CrispDshView extends ItemView {
       this.statusEl.className = `crisp-dsh-status is-${status}`;
       if (status === "online") {
         const port = this.extractPort(this.plugin.settings.serverUrl) || "3080";
-        this.statusTextEl.setText(`${port} · 就绪`);
-        this.statusEl.setAttribute("aria-label", `DSH 服务已就绪，端口 ${port}，按下可重新检查连接`);
+        this.statusTextEl.setText(t(`${port} · 就绪`, `${port} · Ready`));
+        this.statusEl.setAttribute("aria-label", t(`DSH 服务已就绪，端口 ${port}，按下可重新检查连接`, `DSH is ready on port ${port}. Press to check again`));
         this.statusEl.setAttribute(
           "title",
-          `DeepSeek Harness 服务正常 · 延迟: ${this.latency !== null ? this.latency : 1}ms`
+          t(`DeepSeek Harness 服务正常 · 延迟: ${this.latency !== null ? this.latency : 1}ms`, `DeepSeek Harness is healthy · latency: ${this.latency !== null ? this.latency : 1}ms`)
         );
       } else if (status === "auth-required") {
         const port = this.extractPort(this.plugin.settings.serverUrl) || "3080";
-        this.statusTextEl.setText(`${port} · 需鉴权`);
-        this.statusEl.setAttribute("aria-label", `DSH 服务需要启动 Token (401)，按下可重新检查连接`);
+        this.statusTextEl.setText(t(`${port} · 需鉴权`, `${port} · Auth needed`));
+        this.statusEl.setAttribute("aria-label", t(`DSH 服务需要启动 Token (401)，按下可重新检查连接`, `DSH needs its launch token (401). Press to check again`));
         this.statusEl.setAttribute(
           "title",
-          "DeepSeek Harness 需要鉴权 Token · 请将终端输出的带 ?token=... 完整链接填入设置"
+          t("DeepSeek Harness 需要鉴权 Token · 请将终端输出的带 ?token=... 完整链接填入设置", "DeepSeek Harness needs an auth token. Paste the full link with ?token=... from the terminal into settings")
         );
       } else if (status === "offline") {
-        this.statusTextEl.setText("服务离线");
-        this.statusEl.setAttribute("aria-label", "DSH 服务离线，按下可重试连接");
-        this.statusEl.setAttribute("title", "未检测到本地 DSH 服务，点击重试连接");
+        this.statusTextEl.setText(t("服务离线", "Offline"));
+        this.statusEl.setAttribute("aria-label", t("DSH 服务离线，按下可重试连接", "DSH is offline. Press to retry"));
+        this.statusEl.setAttribute("title", t("未检测到本地 DSH 服务，点击重试连接", "Local DSH service not detected. Click to retry"));
       } else {
-        this.statusTextEl.setText("连接中...");
-        this.statusEl.setAttribute("aria-label", "DSH 正在连接，按下可重试");
-        this.statusEl.setAttribute("title", "正在连接 DeepSeek Harness 服务...");
+        this.statusTextEl.setText(t("连接中...", "Connecting..."));
+        this.statusEl.setAttribute("aria-label", t("DSH 正在连接，按下可重试", "DSH is connecting. Press to retry"));
+        this.statusEl.setAttribute("title", t("正在连接 DeepSeek Harness 服务...", "Connecting to DeepSeek Harness..."));
       }
     }
 
@@ -1657,7 +1707,7 @@ class CrispDshView extends ItemView {
       }
     }
     this.checkConnection(false);
-    new Notice("已刷新 DeepSeek Harness");
+    new Notice(t("已刷新 DeepSeek Harness", "DeepSeek Harness reloaded"));
   }
 
   extractPort(urlString) {
@@ -1686,26 +1736,26 @@ class CrispDshSettingTab extends PluginSettingTab {
     const brandHeader = containerEl.createDiv({ cls: "crisp-brand-header" });
     obsidian.setIcon(brandHeader.createDiv({ cls: "crisp-brand-logo" }), CRISP_DSH_ICON_ID);
     brandHeader.createEl("h2", { text: "Crisp DSH" });
-    containerEl.createEl("p", { text: "在笔记里，直接问 AI", cls: "crisp-brand-slogan" });
+    containerEl.createEl("p", { text: zhText("在笔记里，直接问 AI"), cls: "crisp-brand-slogan" });
 
     // 1. Visual & Layout
     const visualCard = containerEl.createEl("details", { cls: "crisp-dsh-setting-card" });
     visualCard.open = true;
     const visualSummary = visualCard.createEl("summary", { cls: "crisp-dsh-setting-card__header" });
     const visualTitleGroup = visualSummary.createDiv();
-    visualTitleGroup.createDiv({ cls: "crisp-dsh-setting-card__title", text: "视觉与布局 (Appearance & Layout)" });
-    visualTitleGroup.createDiv({ cls: "crisp-dsh-setting-card__desc", text: "DSH 内部侧栏自动隐藏/滑出、文案与缩放微调" });
+    visualTitleGroup.createDiv({ cls: "crisp-dsh-setting-card__title", text: t("视觉与布局 (Appearance & Layout)", "Appearance & layout") });
+    visualTitleGroup.createDiv({ cls: "crisp-dsh-setting-card__desc", text: t("DSH 内部侧栏自动隐藏/滑出、文案与缩放微调", "Inner sidebar auto-hide, subtitle and zoom") });
 
     const visualContent = visualCard.createDiv({ cls: "crisp-dsh-setting-card__content" });
 
     new Setting(visualContent)
-      .setName("DSH 内部侧边栏展示模式")
-      .setDesc("自动隐藏可将 100% 空间留给聊天输入框，鼠标悬停至左侧时顺滑滑出")
+      .setName(t("DSH 内部侧边栏展示模式", "DSH inner sidebar mode"))
+      .setDesc(t("自动隐藏可将 100% 空间留给聊天输入框，鼠标悬停至左侧时顺滑滑出", "Auto-hide gives the chat input the full width; the sidebar slides out when you hover the left edge"))
       .addDropdown((dropdown) =>
         dropdown
-          .addOption("auto-hover", "自动隐藏 (鼠标悬停滑出，推荐)")
-          .addOption("manual", "手动折叠 (点击顶部按钮切换)")
-          .addOption("always", "始终显示 (原始布局)")
+          .addOption("auto-hover", t("自动隐藏 (鼠标悬停滑出，推荐)", "Auto-hide (slide out on hover, recommended)"))
+          .addOption("manual", t("手动折叠 (点击顶部按钮切换)", "Manual (toggle with the top button)"))
+          .addOption("always", t("始终显示 (原始布局)", "Always show (original layout)"))
           .setValue(this.plugin.settings.sidebarMode || "auto-hover")
           .onChange(async (value) => {
             this.plugin.settings.sidebarMode = value;
@@ -1716,8 +1766,8 @@ class CrispDshSettingTab extends PluginSettingTab {
       );
 
     new Setting(visualContent)
-      .setName("侧边栏隐藏补偿偏移 (px)")
-      .setDesc("DSH 原生左侧图标栏宽度（默认 52px）")
+      .setName(t("侧边栏隐藏补偿偏移 (px)", "Sidebar hide offset (px)"))
+      .setDesc(t("DSH 原生左侧图标栏宽度（默认 52px）", "Width of DSH's native left icon bar (default 52px)"))
       .addSlider((slider) =>
         slider
           .setLimits(40, 80, 2)
@@ -1735,12 +1785,12 @@ class CrispDshSettingTab extends PluginSettingTab {
       );
 
     new Setting(visualContent)
-      .setName("副标题描述文案")
-      .setDesc("顶部标题下方展示的描述文本")
+      .setName(t("副标题描述文案", "Subtitle"))
+      .setDesc(t("顶部标题下方展示的描述文本", "Text shown below the title"))
       .addText((text) =>
         text
-          .setPlaceholder("让智能体在笔记中协同探索")
-          .setValue(this.plugin.settings.subtitleText)
+          .setPlaceholder(t("让智能体在笔记中协同探索", "Let agents explore alongside your notes"))
+          .setValue(subtitleDisplay(this.plugin.settings.subtitleText))
           .onChange(async (value) => {
             this.plugin.settings.subtitleText = value.trim();
             await this.plugin.saveSettings();
@@ -1748,15 +1798,15 @@ class CrispDshSettingTab extends PluginSettingTab {
       );
 
     new Setting(visualContent)
-      .setName("界面缩放 (Zoom)")
-      .setDesc("微调 DSH 在卡片内的排版缩放比例（推荐 90% 或 95%）")
+      .setName(t("界面缩放 (Zoom)", "Zoom"))
+      .setDesc(t("微调 DSH 在卡片内的排版缩放比例（推荐 90% 或 95%）", "Scale DSH inside the card (90% or 95% recommended)"))
       .addDropdown((dropdown) =>
         dropdown
-          .addOption("85", "85% (超紧凑)")
-          .addOption("90", "90% (推荐紧凑)")
-          .addOption("95", "95% (微调)")
-          .addOption("100", "100% (默认原始)")
-          .addOption("105", "105% (放大)")
+          .addOption("85", t("85% (超紧凑)", "85% (extra compact)"))
+          .addOption("90", t("90% (推荐紧凑)", "90% (compact, recommended)"))
+          .addOption("95", t("95% (微调)", "95% (slightly compact)"))
+          .addOption("100", t("100% (默认原始)", "100% (default)"))
+          .addOption("105", t("105% (放大)", "105% (larger)"))
           .setValue(String(this.plugin.settings.zoomLevel || 100))
           .onChange(async (value) => {
             this.plugin.settings.zoomLevel = parseInt(value, 10);
@@ -1771,14 +1821,14 @@ class CrispDshSettingTab extends PluginSettingTab {
     expCard.open = true;
     const expSummary = expCard.createEl("summary", { cls: "crisp-dsh-setting-card__header" });
     const expTitleGroup = expSummary.createDiv();
-    expTitleGroup.createDiv({ cls: "crisp-dsh-setting-card__title", text: "笔记导出与沉淀 (Notes Export)" });
-    expTitleGroup.createDiv({ cls: "crisp-dsh-setting-card__desc", text: "将会话探索一键导出保存至指定知识库目录" });
+    expTitleGroup.createDiv({ cls: "crisp-dsh-setting-card__title", text: t("笔记导出与沉淀 (Notes Export)", "Notes export") });
+    expTitleGroup.createDiv({ cls: "crisp-dsh-setting-card__desc", text: t("将会话探索一键导出保存至指定知识库目录", "Export a session into a folder of your vault") });
 
     const expContent = expCard.createDiv({ cls: "crisp-dsh-setting-card__content" });
 
     new Setting(expContent)
-      .setName("导出笔记保存目录")
-      .setDesc("导出真实 DSH 会话时自动保存文件的 Vault 相对路径")
+      .setName(t("导出笔记保存目录", "Export folder"))
+      .setDesc(t("导出真实 DSH 会话时自动保存文件的 Vault 相对路径", "Vault-relative folder where exported DSH sessions are saved"))
       .addText((text) =>
         text
           .setPlaceholder("Crisp DSH Outputs")
@@ -1790,12 +1840,12 @@ class CrispDshSettingTab extends PluginSettingTab {
       );
 
     new Setting(expContent)
-      .setName("默认导出模式")
-      .setDesc("研究卡片只读取最近的有限消息；完整证据保留 DSH 导出的全部 JSONL 会话日志")
+      .setName(t("默认导出模式", "Default export mode"))
+      .setDesc(t("研究卡片只读取最近的有限消息；完整证据保留 DSH 导出的全部 JSONL 会话日志", "Research card reads only the most recent messages; full evidence keeps the complete JSONL session log exported by DSH"))
       .addDropdown((dropdown) =>
         dropdown
-          .addOption(EXPORT_MODES.RESEARCH_CARD, "研究卡片（推荐）")
-          .addOption(EXPORT_MODES.FULL_EVIDENCE, "完整证据")
+          .addOption(EXPORT_MODES.RESEARCH_CARD, t("研究卡片（推荐）", "Research card (recommended)"))
+          .addOption(EXPORT_MODES.FULL_EVIDENCE, t("完整证据", "Full evidence"))
           .setValue(normalizeExportMode(this.plugin.settings.exportMode))
           .onChange(async (value) => {
             this.plugin.settings.exportMode = normalizeExportMode(value);
@@ -1804,8 +1854,8 @@ class CrispDshSettingTab extends PluginSettingTab {
       );
 
     new Setting(expContent)
-      .setName("研究卡片消息上限")
-      .setDesc("通过 DSH 官方 session/page 读取的最近逻辑消息数量（1 - 100）")
+      .setName(t("研究卡片消息上限", "Research card message limit"))
+      .setDesc(t("通过 DSH 官方 session/page 读取的最近逻辑消息数量（1 - 100）", "Number of recent messages read through DSH session/page (1 - 100)"))
       .addSlider((slider) =>
         slider
           .setLimits(1, MAX_RESEARCH_CARD_MESSAGE_LIMIT, 1)
@@ -1822,14 +1872,14 @@ class CrispDshSettingTab extends PluginSettingTab {
     connCard.open = true;
     const connSummary = connCard.createEl("summary", { cls: "crisp-dsh-setting-card__header" });
     const connTitleGroup = connSummary.createDiv();
-    connTitleGroup.createDiv({ cls: "crisp-dsh-setting-card__title", text: "服务连接与节能 (Connection & Battery)" });
-    connTitleGroup.createDiv({ cls: "crisp-dsh-setting-card__desc", text: "服务端口、智能后台休眠与轮询控制" });
+    connTitleGroup.createDiv({ cls: "crisp-dsh-setting-card__title", text: t("服务连接与节能 (Connection & Battery)", "Connection & battery") });
+    connTitleGroup.createDiv({ cls: "crisp-dsh-setting-card__desc", text: t("服务端口、智能后台休眠与轮询控制", "Server address, smart suspension and polling") });
 
     const connContent = connCard.createDiv({ cls: "crisp-dsh-setting-card__content" });
 
     new Setting(connContent)
-      .setName("允许远程 DSH 服务")
-      .setDesc("默认关闭，仅允许 localhost、127.0.0.1 与 ::1；开启前请确认远程服务可信")
+      .setName(t("允许远程 DSH 服务", "Allow remote DSH server"))
+      .setDesc(t("默认关闭，仅允许 localhost、127.0.0.1 与 ::1；开启前请确认远程服务可信", "Off by default, which only allows localhost, 127.0.0.1 and ::1. Make sure a remote server is trusted before enabling"))
       .addToggle((toggle) =>
         toggle
           .setValue(Boolean(this.plugin.settings.allowRemoteServer))
@@ -1841,8 +1891,8 @@ class CrispDshSettingTab extends PluginSettingTab {
       );
 
     new Setting(connContent)
-      .setName("服务地址 (Server URL)")
-      .setDesc("DeepSeek Harness Web 运行地址（默认：http://127.0.0.1:3080）。若终端启用了安全鉴权（提示 401），可直接在此粘贴含 ?token=... 的完整链接")
+      .setName(t("服务地址 (Server URL)", "Server URL"))
+      .setDesc(t("DeepSeek Harness Web 运行地址（默认：http://127.0.0.1:3080）。若终端启用了安全鉴权（提示 401），可直接在此粘贴含 ?token=... 的完整链接", "Address of DeepSeek Harness web (default: http://127.0.0.1:3080). If the terminal shows a 401 auth prompt, paste the full link containing ?token=... here"))
       .addText((text) =>
         text
           .setPlaceholder("http://127.0.0.1:3080/?token=...")
@@ -1862,8 +1912,8 @@ class CrispDshSettingTab extends PluginSettingTab {
       );
 
     new Setting(connContent)
-      .setName("智能后台休眠 (保护 MacBook 续航)")
-      .setDesc("隐藏时立即停止探测，持续隐藏 5 分钟后再卸载页面，减少输入内容意外丢失")
+      .setName(t("智能后台休眠 (保护 MacBook 续航)", "Smart suspension (saves battery)"))
+      .setDesc(t("隐藏时立即停止探测，持续隐藏 5 分钟后再卸载页面，减少输入内容意外丢失", "Stops probing as soon as the view is hidden and unloads the page after 5 minutes hidden, so typed input is less likely to be lost"))
       .addToggle((toggle) =>
         toggle
           .setValue(this.plugin.settings.smartSuspension)
@@ -1876,8 +1926,8 @@ class CrispDshSettingTab extends PluginSettingTab {
       );
 
     new Setting(connContent)
-      .setName("启动命令预设")
-      .setDesc("仅支持官方 DSH Web 命令；插件启动时会以 --no-open 运行，避免额外打开浏览器")
+      .setName(t("启动命令预设", "Launch command"))
+      .setDesc(t("仅支持官方 DSH Web 命令；插件启动时会以 --no-open 运行，避免额外打开浏览器", "Only official DSH web commands are supported. The plugin adds --no-open so no extra browser opens"))
       .addText((text) =>
         text
           .setPlaceholder("npx @deepseek-ai/dsh --profile web")
@@ -1889,8 +1939,8 @@ class CrispDshSettingTab extends PluginSettingTab {
       );
 
     new Setting(connContent)
-      .setName("自动连通性检测")
-      .setDesc("前台活跃状态下自动轮询检测服务状态")
+      .setName(t("自动连通性检测", "Check connection automatically"))
+      .setDesc(t("前台活跃状态下自动轮询检测服务状态", "Poll the service status while the view is active"))
       .addToggle((toggle) =>
         toggle
           .setValue(this.plugin.settings.autoCheck)
@@ -1902,8 +1952,8 @@ class CrispDshSettingTab extends PluginSettingTab {
       );
 
     new Setting(connContent)
-      .setName("检测轮询间隔 (秒)")
-      .setDesc("检测服务存活的间隔时间 (5 - 60 秒)")
+      .setName(t("检测轮询间隔 (秒)", "Polling interval (seconds)"))
+      .setDesc(t("检测服务存活的间隔时间 (5 - 60 秒)", "How often to check the service (5 - 60 seconds)"))
       .addSlider((slider) =>
         slider
           .setLimits(5, 60, 5)
@@ -1921,14 +1971,14 @@ class CrispDshSettingTab extends PluginSettingTab {
     behCard.open = true;
     const behSummary = behCard.createEl("summary", { cls: "crisp-dsh-setting-card__header" });
     const behTitleGroup = behSummary.createDiv();
-    behTitleGroup.createDiv({ cls: "crisp-dsh-setting-card__title", text: "启动偏好 (Preferences)" });
-    behTitleGroup.createDiv({ cls: "crisp-dsh-setting-card__desc", text: "自定义启动行为" });
+    behTitleGroup.createDiv({ cls: "crisp-dsh-setting-card__title", text: t("启动偏好 (Preferences)", "Startup") });
+    behTitleGroup.createDiv({ cls: "crisp-dsh-setting-card__desc", text: t("自定义启动行为", "Customize startup behavior") });
 
     const behContent = behCard.createDiv({ cls: "crisp-dsh-setting-card__content" });
 
     new Setting(behContent)
-      .setName("启动 Obsidian 时自动启动 DSH 服务")
-      .setDesc("仅在当前 DSH 地址不可达时启动；已有服务不会重复启动")
+      .setName(t("启动 Obsidian 时自动启动 DSH 服务", "Start DSH service when Obsidian starts"))
+      .setDesc(t("仅在当前 DSH 地址不可达时启动；已有服务不会重复启动", "Only starts when the DSH address is unreachable; a running service is not started twice"))
       .addToggle((toggle) =>
         toggle
           .setValue(Boolean(this.plugin.settings.autoStartService))
@@ -1939,8 +1989,8 @@ class CrispDshSettingTab extends PluginSettingTab {
       );
 
     new Setting(behContent)
-      .setName("启动 Obsidian 时自动打开侧边栏")
-      .setDesc("每次打开仓库时自动唤起 Crisp DSH 面板")
+      .setName(t("启动 Obsidian 时自动打开侧边栏", "Open the sidebar when Obsidian starts"))
+      .setDesc(t("每次打开仓库时自动唤起 Crisp DSH 面板", "Open the Crisp DSH panel every time the vault opens"))
       .addToggle((toggle) =>
         toggle
           .setValue(this.plugin.settings.autoOpenOnStart)
@@ -1974,7 +2024,7 @@ module.exports = class CrispDshPlugin extends Plugin {
     this.registerView(VIEW_TYPE_CRISP_DSH, (leaf) => new CrispDshView(leaf, this));
 
     // Ribbon Icon
-    this.addRibbonIcon(CRISP_DSH_ICON_ID, "打开 DeepSeek Harness (Crisp DSH)", () => {
+    this.addRibbonIcon(CRISP_DSH_ICON_ID, t("打开 DeepSeek Harness (Crisp DSH)", "Open DeepSeek Harness (Crisp DSH)"), () => {
       this.activateView();
     });
 
@@ -1985,7 +2035,7 @@ module.exports = class CrispDshPlugin extends Plugin {
         if (selection) {
           menu.addItem((item) => {
             item
-              .setTitle("在 Crisp DSH 中引用选中文本")
+              .setTitle(t("在 Crisp DSH 中引用选中文本", "Quote selection in Crisp DSH"))
               .setIcon(CRISP_DSH_ICON_ID)
               .onClick(async () => {
                 const file = view.file;
@@ -1999,8 +2049,8 @@ module.exports = class CrispDshPlugin extends Plugin {
                 const copied = await this.copyPendingContexts();
                 await this.activateView();
                 new Notice(copied
-                  ? "已加入 DSH 上下文并复制，请在 DSH 输入框中粘贴"
-                  : "已加入 DSH 上下文，但无法写入剪贴板，请在上方上下文条中复制");
+                  ? t("已加入 DSH 上下文并复制，请在 DSH 输入框中粘贴", "Added to the DSH context and copied. Paste it into the DSH input")
+                  : t("已加入 DSH 上下文，但无法写入剪贴板，请在上方上下文条中复制", "Added to the DSH context, but the clipboard is unavailable. Copy it from the context bar above"));
               });
           });
         }
@@ -2010,13 +2060,13 @@ module.exports = class CrispDshPlugin extends Plugin {
     // Commands
     this.addCommand({
       id: "open-crisp-dsh",
-      name: "在右侧栏打开 DeepSeek Harness",
+      name: t("在右侧栏打开 DeepSeek Harness", "Open DeepSeek Harness in the right sidebar"),
       callback: () => this.activateView()
     });
 
     this.addCommand({
       id: "toggle-dsh-sidebar",
-      name: "切换 DSH 内部侧边栏 (满宽/展开)",
+      name: t("切换 DSH 内部侧边栏 (满宽/展开)", "Toggle DSH inner sidebar (full width / expanded)"),
       callback: () => {
         const view = this.getActiveDshView();
         if (view) view.toggleSidebar();
@@ -2025,31 +2075,31 @@ module.exports = class CrispDshPlugin extends Plugin {
 
     this.addCommand({
       id: "save-dsh-chat-to-note",
-      name: "导出最近的 DSH 会话为 Markdown 笔记",
+      name: t("导出最近的 DSH 会话为 Markdown 笔记", "Export a recent DSH session as a Markdown note"),
       callback: () => this.saveChatToVault()
     });
 
     this.addCommand({
       id: "save-dsh-research-card",
-      name: "导出 DSH 研究卡片",
+      name: t("导出 DSH 研究卡片", "Export DSH research card"),
       callback: () => this.saveChatToVault({ mode: EXPORT_MODES.RESEARCH_CARD })
     });
 
     this.addCommand({
       id: "save-dsh-full-evidence",
-      name: "导出 DSH 完整证据",
+      name: t("导出 DSH 完整证据", "Export DSH full evidence"),
       callback: () => this.saveChatToVault({ mode: EXPORT_MODES.FULL_EVIDENCE })
     });
 
     this.addCommand({
       id: "start-dsh-service",
-      name: "启动 DSH Web 服务",
+      name: t("启动 DSH Web 服务", "Start DSH web service"),
       callback: () => this.startDshService()
     });
 
     this.addCommand({
       id: "reload-crisp-dsh",
-      name: "刷新 DeepSeek Harness 页面",
+      name: t("刷新 DeepSeek Harness 页面", "Reload DeepSeek Harness page"),
       callback: () => {
         const view = this.getActiveDshView();
         if (view) view.reload();
@@ -2058,25 +2108,25 @@ module.exports = class CrispDshPlugin extends Plugin {
 
     this.addCommand({
       id: "open-dsh-external",
-      name: "在外部浏览器中打开 DeepSeek Harness",
+      name: t("在外部浏览器中打开 DeepSeek Harness", "Open DeepSeek Harness in external browser"),
       callback: () => this.openInBrowser()
     });
 
     this.addCommand({
       id: "copy-note-context-to-dsh",
-      name: "加入当前笔记上下文供 DSH 使用",
+      name: t("加入当前笔记上下文供 DSH 使用", "Add current note to the DSH context"),
       callback: () => this.copyActiveNoteContext()
     });
 
     this.addCommand({
       id: "add-file-context-to-dsh",
-      name: "选择文件或文件夹加入 DSH 上下文",
+      name: t("选择文件或文件夹加入 DSH 上下文", "Add a file or folder to the DSH context"),
       callback: () => this.addFileContext()
     });
 
     this.addCommand({
       id: "clear-dsh-context",
-      name: "清空待发送的 DSH 上下文",
+      name: t("清空待发送的 DSH 上下文", "Clear the pending DSH context"),
       callback: () => this.clearPendingContexts()
     });
 
@@ -2170,7 +2220,7 @@ module.exports = class CrispDshPlugin extends Plugin {
   clearPendingContexts() {
     this.pendingContexts = [];
     this.updateContextTray();
-    new Notice("已清空待发送的 DSH 上下文");
+    new Notice(t("已清空待发送的 DSH 上下文", "Pending DSH context cleared"));
   }
 
   async copyPendingContexts() {
@@ -2178,7 +2228,7 @@ module.exports = class CrispDshPlugin extends Plugin {
     if (!payload) return false;
     try {
       if (typeof navigator === "undefined" || !navigator.clipboard?.writeText) {
-        throw new Error("系统剪贴板不可用");
+        throw new Error(t("系统剪贴板不可用", "The system clipboard is unavailable"));
       }
       await navigator.clipboard.writeText(payload);
       return true;
@@ -2231,7 +2281,7 @@ module.exports = class CrispDshPlugin extends Plugin {
       .sort((a, b) => a.path.localeCompare(b.path));
 
     if (!items.length) {
-      new Notice("当前 vault 没有可加入 DSH 的文件或文件夹");
+      new Notice(t("当前 vault 没有可加入 DSH 的文件或文件夹", "No files or folders in this vault can be added to DSH"));
       return null;
     }
 
@@ -2241,8 +2291,8 @@ module.exports = class CrispDshPlugin extends Plugin {
     const copied = await this.copyPendingContexts();
     await this.activateView();
     new Notice(copied
-      ? `已加入「${selected.path}」并复制上下文，请在 DSH 输入框中粘贴`
-      : `已加入「${selected.path}」；请在上方上下文条中复制`);
+      ? t(`已加入「${selected.path}」并复制上下文，请在 DSH 输入框中粘贴`, `Added "${selected.path}" and copied the context. Paste it into the DSH input`)
+      : t(`已加入「${selected.path}」；请在上方上下文条中复制`, `Added "${selected.path}". Copy it from the context bar above`));
     return selected;
   }
 
@@ -2311,7 +2361,7 @@ module.exports = class CrispDshPlugin extends Plugin {
 
   async launchDshService({ silent = false } = {}) {
     if (this.dshProcess && !this.dshProcess.killed && this.dshProcess.exitCode === null) {
-      if (!silent) new Notice("Crisp DSH 已经在启动服务");
+      if (!silent) new Notice(t("Crisp DSH 已经在启动服务", "Crisp DSH is already starting the service"));
       return true;
     }
 
@@ -2321,8 +2371,8 @@ module.exports = class CrispDshPlugin extends Plugin {
       if (view) await view.checkConnection(true);
       if (!silent) {
         new Notice(configuredServerStatus === 401 || configuredServerStatus === 403
-          ? "DSH 服务已在运行，但当前需要鉴权；未重复启动"
-          : "DSH 服务已在运行，未重复启动");
+          ? t("DSH 服务已在运行，但当前需要鉴权；未重复启动", "DSH is already running but needs authentication. Not started again")
+          : t("DSH 服务已在运行，未重复启动", "DSH is already running. Not started again"));
       }
       return true;
     }
@@ -2345,7 +2395,7 @@ module.exports = class CrispDshPlugin extends Plugin {
         stdio: ["ignore", "pipe", "pipe"]
       });
     } catch (error) {
-      if (!silent) new Notice(`无法启动 DSH 服务: ${error.message}`);
+      if (!silent) new Notice(t(`无法启动 DSH 服务: ${error.message}`, `Cannot start the DSH service: ${error.message}`));
       return false;
     }
 
@@ -2367,18 +2417,18 @@ module.exports = class CrispDshPlugin extends Plugin {
       if (this.dshProcess !== child) return;
       this.dshProcess = null;
       this.dshProcessOwned = false;
-      if (!silent) new Notice(`DSH 服务启动失败: ${error.message}`);
+      if (!silent) new Notice(t(`DSH 服务启动失败: ${error.message}`, `DSH service failed to start: ${error.message}`));
       this.getActiveDshView()?.updateStatus("offline");
     });
     child.once("close", (code) => {
       if (this.dshProcess !== child) return;
       this.dshProcess = null;
       this.dshProcessOwned = false;
-      if (code && !silent) new Notice(`DSH 服务已退出（代码 ${code}）`);
+      if (code && !silent) new Notice(t(`DSH 服务已退出（代码 ${code}）`, `DSH service exited (code ${code})`));
       this.getActiveDshView()?.updateStatus("offline");
     });
 
-    if (!silent) new Notice("正在启动 DSH Web 服务…");
+    if (!silent) new Notice(t("正在启动 DSH Web 服务…", "Starting DSH web service…"));
     return true;
   }
 
@@ -2415,14 +2465,14 @@ module.exports = class CrispDshPlugin extends Plugin {
   async copyActiveNoteContext() {
     const context = this.getCurrentObsidianContext();
     if (!context) {
-      new Notice("当前没有处于活动状态的 Markdown 笔记");
+      new Notice(t("当前没有处于活动状态的 Markdown 笔记", "No active Markdown note"));
       return false;
     }
     this.addPendingContext(context);
     const copied = await this.copyPendingContexts();
     new Notice(copied
-      ? `已加入笔记 [${context.title}] 上下文并复制，请在 DSH 输入框中粘贴`
-      : `已加入笔记 [${context.title}] 上下文；请在上方上下文条中复制`);
+      ? t(`已加入笔记 [${context.title}] 上下文并复制，请在 DSH 输入框中粘贴`, `Added note [${context.title}] to the context and copied it. Paste it into the DSH input`)
+      : t(`已加入笔记 [${context.title}] 上下文；请在上方上下文条中复制`, `Added note [${context.title}] to the context. Copy it from the context bar above`));
     return copied;
   }
 
@@ -2483,7 +2533,7 @@ module.exports = class CrispDshPlugin extends Plugin {
       const vaultPath = this.app.vault.adapter.getBasePath?.() || "";
       const candidates = listExportableSessions(sessions, vaultPath);
       if (candidates.length === 0) {
-        new Notice("没有可导出的 DSH 会话；请先在 DSH 中完成一次对话");
+        new Notice(t("没有可导出的 DSH 会话；请先在 DSH 中完成一次对话", "No DSH sessions to export. Have a conversation in DSH first"));
         return;
       }
       const session = await this.chooseDshSession(candidates);
@@ -2492,7 +2542,7 @@ module.exports = class CrispDshPlugin extends Plugin {
       const exportData = await this.readDshSessionForExport(session, exportMode, messageLimit);
       const transcript = exportData.transcript;
       if (!transcript) {
-        new Notice("该 DSH 会话没有可导出的用户或 Agent 文本");
+        new Notice(t("该 DSH 会话没有可导出的用户或 Agent 文本", "This DSH session has no user or agent text to export"));
         return;
       }
 
@@ -2508,9 +2558,9 @@ module.exports = class CrispDshPlugin extends Plugin {
             messageLimit,
             evidenceEntries: exportData.evidenceEntries
           }));
-          new Notice(`已更新 DSH 会话「${sessionTitle(session)}」的现有笔记`);
+          new Notice(t(`已更新 DSH 会话「${sessionTitle(session)}」的现有笔记`, `Updated the existing note for DSH session "${sessionTitle(session)}"`));
         } catch (error) {
-          new Notice("该会话已有旧版导出笔记；为保护人工内容，已打开原文件但未覆盖");
+          new Notice(t("该会话已有旧版导出笔记；为保护人工内容，已打开原文件但未覆盖", "This session already has a legacy exported note. Opened it without overwriting to protect your edits"));
         }
         await this.openExportedFile(existingFile);
         return;
@@ -2542,11 +2592,11 @@ module.exports = class CrispDshPlugin extends Plugin {
       });
 
       const newFile = await this.app.vault.create(fullPath, noteContent);
-      new Notice(`已导出 DSH 会话「${sessionTitle(session)}」：${noteFileName}`);
+      new Notice(t(`已导出 DSH 会话「${sessionTitle(session)}」：${noteFileName}`, `Exported DSH session "${sessionTitle(session)}": ${noteFileName}`));
       await this.openExportedFile(newFile);
     } catch (error) {
       console.error("[Crisp DSH] 保存笔记失败:", error);
-      new Notice(`保存笔记失败: ${error.message}`);
+      new Notice(t(`保存笔记失败: ${error.message}`, `Failed to save note: ${error.message}`));
     }
   }
 
@@ -2584,7 +2634,7 @@ module.exports = class CrispDshPlugin extends Plugin {
     }
     const result = response?.json?.result;
     if (!result?.ok) {
-      throw new Error(result?.error?.message || `DSH ${method} 请求失败`);
+      throw new Error(result?.error?.message || t(`DSH ${method} 请求失败`, `DSH ${method} request failed`));
     }
     return result.value;
   }
@@ -2620,10 +2670,10 @@ module.exports = class CrispDshPlugin extends Plugin {
       throw: false
     });
     if (response?.status && response.status >= 400) {
-      throw new Error(`DSH 会话导出 HTTP ${response.status}`);
+      throw new Error(t(`DSH 会话导出 HTTP ${response.status}`, `DSH session export HTTP ${response.status}`));
     }
     if (!response?.arrayBuffer) {
-      throw new Error("DSH 会话导出没有返回 ZIP 数据");
+      throw new Error(t("DSH 会话导出没有返回 ZIP 数据", "The DSH session export returned no ZIP data"));
     }
     return parseSessionLogArchive(response.arrayBuffer);
   }
@@ -2699,5 +2749,7 @@ module.exports.__test = {
   contextItemLabel,
   suspendIframeElement,
   resumeIframeElement,
-  DelayedIframeSuspension
+  DelayedIframeSuspension,
+  CrispDshView,
+  CrispDshSettingTab
 };
