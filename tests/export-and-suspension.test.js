@@ -654,3 +654,41 @@ test("disabling smart suspension resumes an already unloaded iframe immediately"
   assert.equal(checked, true);
   assert.equal(pollingStarted, true);
 });
+
+test("closing during initial probe cannot load a hidden frame or restart polling", async () => {
+  const { CrispDshView } = CrispDshPlugin.__test;
+  const view = new CrispDshView({}, { settings: { serverUrl: "http://127.0.0.1:3080", autoCheck: true, checkInterval: 10 } });
+  const node = { empty() {}, style: { setProperty() {} }, createDiv() { return node; } };
+  view.contentEl = node;
+  for (const name of ["setupNativeHeaderActions", "buildHeader", "buildContextTray", "buildMainCard", "setupSmartSuspension"]) view[name] = () => {};
+  let finish;
+  view.probeServerStatus = () => new Promise(resolve => { finish = resolve; });
+  const log = [];
+  view.updateStatus = status => log.push(status);
+  view.ensureLoaded = () => log.push("loaded");
+  const original = globalThis.window;
+  globalThis.window = { setInterval: () => { log.push("interval"); return 1; } };
+  try {
+    const open = view.onOpen();
+    await view.onClose();
+    finish({ status: 200 });
+    await open;
+    assert.deepEqual(log, ["connecting"]);
+  } finally {
+    globalThis.window = original;
+  }
+});
+
+test("slower probe cannot overwrite a newer successful connection", async () => {
+  const { CrispDshView } = CrispDshPlugin.__test;
+  const view = new CrispDshView({}, { settings: { serverUrl: "http://127.0.0.1:3080" } });
+  let finish;
+  view.probeServerStatus = () => new Promise(resolve => { finish = resolve; });
+  view.updateStatus = status => { view.status = status; };
+  const first = view.checkConnection(true);
+  view.probeServerStatus = async () => ({ status: 200 });
+  await view.checkConnection(true);
+  finish({ status: 0 });
+  await first;
+  assert.equal(view.status, "online");
+});

@@ -900,6 +900,8 @@ class CrispDshView extends ItemView {
     this.status = "connecting"; // 'online' | 'offline' | 'connecting'
     this.latency = null;
     this.checkTimer = null;
+    this.viewClosed = false;
+    this.probeGeneration = 0;
     this.rootEl = null;
     this.markEl = null;
     this.statusEl = null;
@@ -944,6 +946,7 @@ class CrispDshView extends ItemView {
   }
 
   async onOpen() {
+    this.viewClosed = false;
     this.setupNativeHeaderActions();
 
     const container = this.contentEl;
@@ -972,6 +975,8 @@ class CrispDshView extends ItemView {
   }
 
   async onClose() {
+    this.viewClosed = true;
+    this.probeGeneration++;
     this.stopAutoCheck();
     this.deepSuspension.cancel();
     if (this.intersectionObserver) {
@@ -1481,7 +1486,7 @@ class CrispDshView extends ItemView {
 
   startAutoCheck() {
     this.stopAutoCheck();
-    if (!this.plugin.settings.autoCheck || this.isSuspended || this.isBackgroundPaused) return;
+    if (this.viewClosed || !this.plugin.settings.autoCheck || this.isSuspended || this.isBackgroundPaused) return;
     const intervalMs = Math.max(5, this.plugin.settings.checkInterval) * 1000;
     this.checkTimer = window.setInterval(() => {
       this.checkConnection(true);
@@ -1566,6 +1571,8 @@ class CrispDshView extends ItemView {
   }
 
   async checkConnection(silent = false) {
+    if (this.viewClosed) return false;
+    const generation = ++this.probeGeneration;
     const rawUrl = (this.plugin.settings.serverUrl || "").trim();
     if (!rawUrl) {
       this.updateStatus("offline");
@@ -1590,6 +1597,7 @@ class CrispDshView extends ItemView {
     const startTime = Date.now();
     try {
       const response = await this.probeServerStatus(url);
+      if (generation !== this.probeGeneration) return false;
 
       this.latency = Date.now() - startTime;
 
@@ -1618,6 +1626,7 @@ class CrispDshView extends ItemView {
         return false;
       }
     } catch (err) {
+      if (generation !== this.probeGeneration) return false;
       this.updateStatus("offline");
       return false;
     }
