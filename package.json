@@ -1,6 +1,6 @@
 {
   "name": "obsidian-crisp-dsh",
-  "version": "1.4.1",
+  "version": "1.5.0",
   "description": "DeepSeek Harness (DSH) integration for Obsidian with a translucent card UI, hover navigation, and context actions.",
   "main": "main.js",
   "scripts": {

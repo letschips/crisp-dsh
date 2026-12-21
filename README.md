@@ -24,7 +24,7 @@ Part of the **Crisp Series** for Obsidian by [letschips](https://github.com/lets
 
 ### DSH compatibility boundary
 
-Crisp DSH remains an Obsidian integration layer around the official DeepSeek Harness Web UI. It does not replace DSH's Agent runtime, model selection, permission controls, file tools, MCP, or session UI. Its small native bridge uses the current typed API Gateway envelope (`payload.args`) for session listing and bounded history pages, plus the official session-log export route for full Markdown evidence export. Obsidian context is only sent to DSH when the user explicitly copies it and pastes it into the DSH composer.
+Crisp DSH remains an Obsidian integration layer around the official DeepSeek Harness Web UI. It does not replace DSH's Agent runtime, model selection, permission controls, file tools, MCP, or session UI. Its small native bridge uses the current typed API Gateway envelope (`payload.args`) for session listing and bounded history pages, plus the official session-log export route for full Markdown evidence export. Obsidian context is only sent to DSH when the user explicitly copies it and pastes it into the DSH composer. In `Manual Toggle` mode the header button drives DSH's own sidebar toggle (the same as `Cmd+B` inside DSH) instead of resizing the embedded page. Tokenized setup URLs (`?token=...`) are treated as the same document after DSH redirects, so health checks never reload the page.
 
 ---
 

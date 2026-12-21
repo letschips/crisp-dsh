@@ -61,6 +61,12 @@ test("concurrent start requests share the same pending launch", async () => {
   assert.equal(await third, false);
 });
 
+test("frame wrapper never animates left/width, which would resize the webview every frame", () => {
+  const css = require("node:fs").readFileSync(require("node:path").join(__dirname, "..", "styles.css"), "utf8");
+  const block = css.match(/\.crisp-dsh-frame-wrapper \{[^}]*\}/)[0];
+  assert.doesNotMatch(block, /transition/);
+});
+
 test("sidebar toggle uses the supplied flip-h outline icon", () => {
   const { sidebarIconSvg } = CrispDshPlugin.__test;
 
@@ -559,6 +565,35 @@ test("suspending an iframe unloads it and retains the exact URL for resume", () 
   assert.equal(iframe.src, "http://127.0.0.1:3080/?session=abc");
 });
 
+test("DSH uses an Electron webview and rejects forbidden document loads", async () => {
+  const { CrispDshView, DSH_EMBEDDED_VIEW_TAG } = CrispDshPlugin.__test;
+  assert.equal(DSH_EMBEDDED_VIEW_TAG, "webview");
+
+  const handlers = {};
+  const view = Object.create(CrispDshView.prototype);
+  view.iframeEl = {
+    getAttribute(name) {
+      return name === "src" ? "http://127.0.0.1:3080/" : null;
+    },
+    addEventListener(name, handler) {
+      handlers[name] = handler;
+    },
+    async executeJavaScript() {
+      return "forbidden";
+    }
+  };
+  view.viewClosed = false;
+  view.isSuspended = false;
+  view.updateStatus = (status) => { view.status = status; };
+  view.suspendedIframeSrc = "http://127.0.0.1:3080/";
+
+  view.setupEmbeddedViewEvents();
+  await handlers["did-finish-load"]();
+
+  assert.equal(view.status, "offline");
+  assert.equal(view.suspendedIframeSrc, null);
+});
+
 test("DelayedIframeSuspension waits for the idle delay before unloading", () => {
   const { DelayedIframeSuspension } = CrispDshPlugin.__test;
   let pendingCallback = null;
@@ -691,4 +726,132 @@ test("slower probe cannot overwrite a newer successful connection", async () => 
   finish({ status: 0 });
   await first;
   assert.equal(view.status, "online");
+});
+
+test("webview uses guest zoom factor and keeps flex layout so the guest viewport fills the pane", () => {
+  const fs = require("node:fs");
+  const css = fs.readFileSync(require("node:path").join(__dirname, "..", "styles.css"), "utf8");
+  const block = css.match(/\.crisp-dsh-iframe \{[^}]*\}/)[0];
+  assert.match(block, /display:\s*flex/);
+
+  const { CrispDshView } = CrispDshPlugin.__test;
+  const view = new CrispDshView({}, { settings: { zoomLevel: 125 } });
+  const calls = [];
+  view.iframeEl = { tagName: "WEBVIEW", style: { zoom: "1.25" }, setZoomFactor: value => calls.push(value) };
+  view.applyZoom();
+  assert.deepEqual(calls, []);
+  view.embeddedViewReady = true;
+  view.applyZoom();
+  assert.deepEqual(calls, [1.25]);
+  assert.equal(view.iframeEl.style.zoom, "");
+});
+
+test("guest hover signal collapses the auto-hover sidebar", () => {
+  const { CrispDshView } = CrispDshPlugin.__test;
+  const view = new CrispDshView({}, { settings: { sidebarMode: "auto-hover" } });
+  const removed = [];
+  view.viewportEl = { classList: { remove: name => removed.push(name) } };
+  view.isHoverExpanded = true;
+  view.handleGuestHoverSignal("in");
+  assert.equal(view.isHoverExpanded, true);
+  view.handleGuestHoverSignal("out");
+  assert.equal(view.isHoverExpanded, false);
+  assert.deepEqual(removed, ["is-hover-expanded"]);
+});
+
+test("sidebar shift follows the measured DSH rail and never clips content when the rail is gone", () => {
+  const { CrispDshView } = CrispDshPlugin.__test;
+  const view = new CrispDshView({}, { settings: { sidebarMode: "manual", sidebarOffset: 52, zoomLevel: 100 } });
+  const props = {};
+  const classes = new Set();
+  view.rootEl = { style: { setProperty: (key, value) => { props[key] = value; } } };
+  view.viewportEl = {
+    classList: {
+      add: (...names) => names.forEach(name => classes.add(name)),
+      remove: (...names) => names.forEach(name => classes.delete(name)),
+      toggle: (name, on) => (on ? classes.add(name) : classes.delete(name))
+    }
+  };
+  assert.equal(view.getRailOffset(), 52);
+
+  view.handleGuestRail(56);
+  assert.equal(props["--crisp-dsh-offset"], "56px");
+  assert.equal(classes.has("is-no-rail"), false);
+
+  view.handleGuestRail(0);
+  assert.equal(props["--crisp-dsh-offset"], "0px");
+  assert.equal(classes.has("is-no-rail"), true);
+
+  view.handleGuestRail(300);
+  assert.equal(view.getRailOffset(), 0);
+});
+
+function sidebarView(mode, guestResult) {
+  const { CrispDshView } = CrispDshPlugin.__test;
+  const view = new CrispDshView({}, { settings: { sidebarMode: mode, sidebarOffset: 52, zoomLevel: 100 } });
+  const classes = new Set();
+  const scripts = [];
+  view.rootEl = { style: { setProperty() {} } };
+  view.viewportEl = {
+    classList: {
+      add: (...names) => names.forEach(name => classes.add(name)),
+      remove: (...names) => names.forEach(name => classes.delete(name)),
+      toggle: (name, on) => (on ? classes.add(name) : classes.delete(name))
+    }
+  };
+  view.iframeEl = { executeJavaScript: async (script) => { scripts.push(script); return guestResult; } };
+  view.guestRailWidth = 56;
+  return { view, classes, scripts };
+}
+
+test("manual mode never shifts the webview, so toggling cannot resize DSH", async () => {
+  const { view, classes, scripts } = sidebarView("manual", true);
+  view.applySidebarMode();
+  assert.equal(classes.has("is-mode-always"), true);
+  await view.toggleSidebar();
+  assert.match(scripts[0], /data-sidebar-toggle/);
+  assert.equal(view.isManualOpen, true);
+  assert.equal(classes.has("is-mode-always"), true);
+  assert.equal(classes.has("is-mode-hover"), false);
+});
+
+test("top button drives DSH's own sidebar and tracks its collapsed state", async () => {
+  const { view, classes } = sidebarView("auto-hover", true);
+  view.applySidebarMode();
+  assert.equal(classes.has("is-mode-always"), false);
+  await view.toggleSidebar();
+  assert.equal(view.isManualOpen, true);
+  assert.equal(classes.has("is-no-rail"), true);
+  view.handleGuestRail(56);
+  assert.equal(view.isManualOpen, false);
+  assert.equal(classes.has("is-mode-always"), false);
+});
+
+test("top button leaves layout alone when the DSH page has no sidebar toggle", async () => {
+  const { view } = sidebarView("manual", null);
+  await view.toggleSidebar();
+  assert.equal(view.isManualOpen, false);
+});
+
+test("ensureLoaded treats the post-login redirect as the same DSH document", () => {
+  const { CrispDshView, isSameDshDocument } = CrispDshPlugin.__test;
+  const launch = "http://127.0.0.1:3080/?token=abc";
+  assert.equal(isSameDshDocument("http://127.0.0.1:3080/", launch), true);
+  assert.equal(isSameDshDocument("http://127.0.0.1:3080", "http://127.0.0.1:3080/?token=abc"), true);
+  assert.equal(isSameDshDocument("http://127.0.0.1:3080/?token=abc", launch), true);
+  assert.equal(isSameDshDocument("http://127.0.0.1:3080/dsh/", launch), false);
+  assert.equal(isSameDshDocument("http://127.0.0.1:3080/?tab=other", launch), false);
+  assert.equal(isSameDshDocument("http://127.0.0.1:3081/", launch), false);
+  assert.equal(isSameDshDocument("about:blank", launch), false);
+
+  const view = new CrispDshView({}, { settings: { sidebarMode: "manual" } });
+  const writes = [];
+  view.iframeEl = {
+    getAttribute: () => "http://127.0.0.1:3080/",
+    setAttribute: (name, value) => writes.push([name, value])
+  };
+  view.ensureLoaded(launch);
+  assert.deepEqual(writes, []);
+  view.ensureLoaded("http://127.0.0.1:3080/?tab=other");
+  assert.equal(writes.length, 1);
 });

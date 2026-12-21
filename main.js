@@ -25,7 +25,7 @@ const UI_LOCALE = UI_ZH ? (UI_HANT ? "zh-TW" : "zh-CN") : "en-US";
 /* 繁体文案由简体文案转出来（OpenCC s2twp：台湾正体 + 台湾用语），表由 scripts/gen-hant.cjs 生成，只收源码里用到的字词。
    分两段按最长匹配替换：s 简→繁，t 台湾用语。插值进来的内容（文件名、标签）也会被转，只影响显示；
    写进笔记的内容、发给 DSH 的上下文、DSH 返回的原文都不要经过它。 */
-const HANT_TABLE = /* crisp-hant:begin */{"fp":"9270f23dcd11b9e3","s":"与 與|丢 丟|为 爲|义 義|于 於|仅 僅|从 從|仓 倉|仓库 保管庫|会 會|体 體|侧 側|修改 修改|偿 償|关 關|内 內|册 冊|写 寫|减 減|凑 湊|出使 出使|出没 出沒|出的 出的|击 擊|分钟 分鐘|前台 前台|务 務|动 動|区 區|协 協|协同 協同|历 歷|历史 歷史|压 壓|参 參|参考 參考|发 發|发送 發送|叠 疊|只读 只讀|史游 史游|后 後|后台 後台|后续 後續|启 啓|命令 指令|唤 喚|围 圍|图 圖|地址 位址|坏 壞|块 塊|基于 基於|处 處|处于 處於|复 復|复制 複製|头 頭|夹 夾|实 實|实录 實錄|宽 寬|对 對|导 導|导出 導出|将 將|布局 佈局|带 帶|并 並|库 庫|开 開|当 當|当前 目前|录 錄|径 徑|待发 待發|态 態|总 總|悬 懸|户 戶|折叠 摺疊|护 護|拟 擬|择 擇|损 損|换 換|据 據|控制 控制|提炼 提煉|数 數|数据 數據|无 無|日志 日誌|旧 舊|时 時|明确 明確|显 顯|智能体 智慧代理|机 機|权 權|权限 權限|条 條|来 來|标 標|栏 欄|核心 核心|检 檢|沉淀 沉澱|没 沒|注册 註冊|测 測|浏 瀏|淀 澱|游 遊|游标 遊標|滑出 滑出|满 滿|点 點|炼 煉|状 狀|现 現|界面 界面|的历 的歷|盖 蓋|目录 目錄|码 碼|确 確|确认 確認|离 離|端口 連接埠|笔 筆|系统 系統|紧 緊|线 線|终 終|经 經|结 結|给 給|统 統|绪 緒|续 續|缩 縮|自定义 自訂|节 節|范 範|范围 範圍|荐 薦|补 補|覆盖 覆蓋|观 觀|视 視|览 覽|觉 覺|认 認|让 讓|记 記|许 許|设 設|证 證|证据 證據|识 識|试 試|话 話|询 詢|该 該|说 說|请 請|读 讀|调 調|败 敗|贴 貼|跃 躍|转 轉|轮 輪|载 載|辑 輯|输 輸|输出 輸出|边 邊|达 達|过 過|运 運|返回 返回|进 進|远 遠|连 連|迟 遲|退出 退出|选 選|逻 邏|里 裏|重复 重複|鉴 鑑|钟 鍾|钮 鈕|链 鏈|链接 鏈接|键 鍵|闭 閉|问 問|间 間|隐 隱|面板 面板|页 頁|页面 頁面|顶 頂|项 項|顺 順|预 預|题 題|额 額","t":"代碼 程式碼|位址 位址|保存 儲存|保管庫 保管庫|刷新 重新整理|前台 前台|剪貼板 剪貼簿|卸載 解除安裝|啓 啟|圖標 圖示|導出 匯出|後台 後台|打開 開啟|指令 指令|插件 外掛|支持 支援|數據 資料|文件 檔案|文件夾 資料夾|文本 文字|智慧代理 智慧代理|智能 智慧|權限 權限|消息 訊息|爲 為|用戶 使用者|界面 介面|發送 傳送|目前 目前|粘貼 貼上|自訂 自訂|裏 裡|設置 設定|通過 透過|連接 連線|連接埠 連接埠|運行 執行|遠程 遠端|鏈接 連結|面板 面板|默認 預設|點擊 點選|鼠標 滑鼠"}/* crisp-hant:end */;
+const HANT_TABLE = /* crisp-hant:begin */{"fp":"a7ae33fc360fd43d","s":"与 與|丢 丟|为 爲|义 義|于 於|仅 僅|从 從|仓 倉|仓库 保管庫|会 會|体 體|侧 側|修改 修改|偿 償|关 關|内 內|册 冊|写 寫|减 減|凑 湊|出使 出使|出没 出沒|出的 出的|击 擊|分钟 分鐘|前台 前台|务 務|动 動|区 區|协 協|协同 協同|历 歷|历史 歷史|压 壓|参 參|参考 參考|发 發|发送 發送|只读 只讀|史游 史游|后 後|后台 後台|后续 後續|启 啓|命令 指令|唤 喚|围 圍|图 圖|地址 位址|坏 壞|块 塊|基于 基於|处 處|处于 處於|复 復|复制 複製|头 頭|夹 夾|实 實|实录 實錄|宽 寬|对 對|导 導|导出 導出|将 將|布局 佈局|带 帶|并 並|库 庫|开 開|当 當|当前 目前|录 錄|径 徑|待发 待發|态 態|总 總|悬 懸|户 戶|护 護|拟 擬|择 擇|损 損|换 換|据 據|控制 控制|提炼 提煉|数 數|数据 數據|无 無|日志 日誌|旧 舊|时 時|明确 明確|显 顯|智能体 智慧代理|暂 暫|机 機|权 權|权限 權限|条 條|来 來|标 標|栏 欄|核心 核心|检 檢|沉淀 沉澱|没 沒|注册 註冊|测 測|浏 瀏|淀 澱|游 遊|游标 遊標|滑出 滑出|点 點|炼 煉|状 狀|现 現|界面 界面|的历 的歷|盖 蓋|目录 目錄|码 碼|确 確|确认 確認|离 離|端口 連接埠|笔 筆|系统 系統|紧 緊|线 線|终 終|经 經|结 結|给 給|统 統|绪 緒|续 續|缩 縮|自定义 自訂|节 節|范 範|范围 範圍|荐 薦|补 補|覆盖 覆蓋|观 觀|视 視|览 覽|觉 覺|认 認|让 讓|记 記|许 許|设 設|证 證|证据 證據|识 識|试 試|话 話|询 詢|该 該|说 說|请 請|读 讀|调 調|败 敗|贴 貼|跃 躍|转 轉|轮 輪|载 載|辑 輯|输 輸|输出 輸出|边 邊|达 達|过 過|运 運|返回 返回|进 進|远 遠|连 連|迟 遲|退出 退出|选 選|逻 邏|里 裏|重复 重複|鉴 鑑|钟 鍾|钮 鈕|链 鏈|链接 鏈接|键 鍵|闭 閉|问 問|间 間|隐 隱|面板 面板|页 頁|页面 頁面|顶 頂|项 項|顺 順|预 預|题 題|额 額|驻 駐","t":"代碼 程式碼|位址 位址|保存 儲存|保管庫 保管庫|刷新 重新整理|前台 前台|剪貼板 剪貼簿|卸載 解除安裝|啓 啟|圖標 圖示|導出 匯出|後台 後台|打開 開啟|指令 指令|插件 外掛|支持 支援|數據 資料|文件 檔案|文件夾 資料夾|文本 文字|智慧代理 智慧代理|智能 智慧|權限 權限|消息 訊息|爲 為|用戶 使用者|界面 介面|發送 傳送|目前 目前|粘貼 貼上|自訂 自訂|裏 裡|設置 設定|通過 透過|連接 連線|連接埠 連接埠|運行 執行|遠程 遠端|鏈接 連結|面板 面板|默認 預設|點擊 點選|鼠標 滑鼠"}/* crisp-hant:end */;
 let hantStages = null;
 function toHant(text) {
   if (typeof text !== "string" || !/\p{Script=Han}/u.test(text)) return text;
@@ -62,6 +62,16 @@ const DEEP_SUSPEND_DELAY_MS = 5 * 60 * 1000;
 const DEFAULT_RESEARCH_CARD_MESSAGE_LIMIT = 24;
 const MAX_RESEARCH_CARD_MESSAGE_LIMIT = 100;
 const MAX_DSH_PAGE_MESSAGE_LIMIT = 500;
+const DSH_EMBEDDED_VIEW_TAG = "webview";
+const DSH_GUEST_HOVER_MARKER = "__crisp_dsh_hover__:";
+const DSH_MAX_RAIL_WIDTH = 96;
+const DSH_SIDEBAR_TOGGLE_SCRIPT = `(() => {
+  const button = document.querySelector("[data-sidebar-toggle]");
+  if (!button) return null;
+  const wasCollapsed = !!document.querySelector('[data-sidebar-collapsed="true"]');
+  button.click();
+  return wasCollapsed;
+})()`;
 const EXPORT_MODES = Object.freeze({
   RESEARCH_CARD: "research-card",
   FULL_EVIDENCE: "full-evidence"
@@ -159,6 +169,26 @@ function buildDshRpcUrl(rawUrl, allowRemoteServer, method) {
   return parsed.href;
 }
 
+function isSameDshDocument(currentUrl, targetUrl) {
+  let current;
+  let target;
+  try {
+    current = new URL(String(currentUrl || ""));
+    target = new URL(String(targetUrl || ""));
+  } catch (error) {
+    return false;
+  }
+  if (current.protocol !== target.protocol || current.host !== target.host) return false;
+  const trimPath = (path) => path.replace(/\/+$/, "") || "/";
+  if (trimPath(current.pathname) !== trimPath(target.pathname)) return false;
+  const stableQuery = (url) => JSON.stringify(
+    [...url.searchParams.entries()]
+      .filter(([key]) => key !== "token" && key !== "_t")
+      .sort()
+  );
+  return stableQuery(current) === stableQuery(target);
+}
+
 function buildDshSessionExportUrl(rawUrl, allowRemoteServer, sessionId) {
   const normalized = normalizeAllowedServerUrl(rawUrl, allowRemoteServer);
   const parsed = new URL(normalized);
@@ -172,10 +202,7 @@ function buildDshSessionExportUrl(rawUrl, allowRemoteServer, sessionId) {
 
 async function getElectronCookieHeader(targetUrl) {
   try {
-    const electron = typeof window !== "undefined" && window.require
-      ? (window.require("@electron/remote") || window.require("electron"))
-      : null;
-    const session = electron?.session || electron?.remote?.session;
+    const session = getElectronSession();
     if (session?.defaultSession?.cookies) {
       const cookies = await session.defaultSession.cookies.get({ url: targetUrl });
       if (cookies && cookies.length > 0) {
@@ -188,43 +215,59 @@ async function getElectronCookieHeader(targetUrl) {
   return "";
 }
 
+function getElectronSession() {
+  if (typeof window === "undefined" || !window.require) return null;
+  const modules = [];
+  for (const moduleName of ["electron", "@electron/remote"]) {
+    try {
+      modules.push(window.require(moduleName));
+    } catch (error) {
+      // Obsidian versions expose different Electron module entry points.
+    }
+  }
+  for (const electron of modules) {
+    const session = electron?.session || electron?.remote?.session;
+    if (session?.defaultSession?.cookies) return session;
+  }
+  return null;
+}
+
 async function syncElectronCookies(targetUrl, setCookieHeaders) {
   if (!setCookieHeaders) return;
   const rawList = Array.isArray(setCookieHeaders) ? setCookieHeaders : [setCookieHeaders];
   try {
-    const electron = typeof window !== "undefined" && window.require
-      ? (window.require("@electron/remote") || window.require("electron"))
-      : null;
-    const session = electron?.session || electron?.remote?.session;
+    const session = getElectronSession();
     if (!session?.defaultSession?.cookies) return;
+    const parsedTarget = new URL(targetUrl);
+    const cookieUrl = `${parsedTarget.origin}/`;
     for (const raw of rawList) {
       const [pair] = String(raw).split(";");
       const idx = pair.indexOf("=");
       if (idx === -1) continue;
       const name = pair.slice(0, idx).trim();
       const value = pair.slice(idx + 1).trim();
-      try {
-        await session.defaultSession.cookies.set({
-          url: targetUrl,
-          name,
-          value,
-          path: "/",
-          httpOnly: true,
-          secure: true,
-          sameSite: "no_restriction"
-        });
-      } catch (error) {
-        const secure = new URL(targetUrl).protocol === "https:";
-        await session.defaultSession.cookies.set({
-          url: targetUrl,
-          name,
-          value,
-          path: "/",
-          httpOnly: true,
-          secure,
-          sameSite: "unspecified"
-        });
+      const attempts = [
+        { url: cookieUrl, secure: true, sameSite: "no_restriction" },
+        { url: cookieUrl, secure: false, sameSite: "lax" },
+        { url: cookieUrl, secure: false, sameSite: "unspecified" }
+      ];
+      let saved = false;
+      for (const attempt of attempts) {
+        try {
+          await session.defaultSession.cookies.set({
+            ...attempt,
+            name,
+            value,
+            path: "/",
+            httpOnly: true
+          });
+          saved = true;
+          break;
+        } catch (error) {
+          // Local HTTP DSH rejects secure cookies in some Electron versions.
+        }
       }
+      if (!saved) continue;
     }
   } catch (error) {
     // Cookie persistence is best-effort and must not hide the API response.
@@ -933,6 +976,120 @@ class CrispDshView extends ItemView {
     });
   }
 
+  setupEmbeddedViewEvents() {
+    if (!this.iframeEl?.addEventListener) return;
+
+    this.iframeEl.addEventListener("dom-ready", () => {
+      this.embeddedViewReady = true;
+      this.applyZoom();
+      this.injectGuestHoverBridge();
+    });
+
+    this.iframeEl.addEventListener("console-message", (event) => {
+      const message = String(event?.message || "");
+      if (!message.startsWith(DSH_GUEST_HOVER_MARKER)) return;
+      const signal = message.slice(DSH_GUEST_HOVER_MARKER.length);
+      if (signal.startsWith("rail:")) {
+        this.handleGuestRail(Number(signal.slice(5)));
+        return;
+      }
+      this.handleGuestHoverSignal(signal);
+    });
+
+    this.iframeEl.addEventListener("did-finish-load", async () => {
+      if (this.viewClosed || this.isSuspended) return;
+      const currentSrc = this.iframeEl.getAttribute("src") || "";
+      if (!currentSrc || currentSrc === "about:blank") return;
+
+      try {
+        const bodyText = await this.iframeEl.executeJavaScript(
+          "document.body ? document.body.innerText.trim().slice(0, 80) : ''",
+          true
+        );
+        if (/^(forbidden|unauthorized|authentication unavailable)$/i.test(String(bodyText || ""))) {
+          this.handleEmbeddedViewFailure();
+          return;
+        }
+      } catch (error) {
+        // Older Electron builds may not expose executeJavaScript on webview.
+      }
+
+      this.updateStatus("online");
+    });
+
+    this.iframeEl.addEventListener("did-fail-load", (event) => {
+      if (event?.errorCode === -3 || this.viewClosed || this.isSuspended) return;
+      const currentSrc = this.iframeEl.getAttribute("src") || "";
+      if (!currentSrc || currentSrc === "about:blank") return;
+      this.handleEmbeddedViewFailure();
+    });
+  }
+
+  handleEmbeddedViewFailure() {
+    this.suspendedIframeSrc = null;
+    this.updateStatus("offline");
+  }
+
+  injectGuestHoverBridge() {
+    if (!this.iframeEl?.executeJavaScript) return;
+    const script = `(() => {
+      if (window.__crispDshHover) { window.__crispDshHover.rail = undefined; window.__crispDshHover.measure(); return; }
+      const state = { limit: 16, inside: true, rail: undefined };
+      window.__crispDshHover = state;
+      const emit = (value) => console.debug(${JSON.stringify(DSH_GUEST_HOVER_MARKER)} + value);
+      state.measure = () => {
+        const el = document.querySelector('[class*="_sidebarCol"]');
+        const rect = el && el.getClientRects().length ? el.getBoundingClientRect() : null;
+        const width = rect ? Math.round(rect.width) : 0;
+        const rail = rect && rect.left <= 1 && width > 0 && width <= ${DSH_MAX_RAIL_WIDTH} ? width : 0;
+        if (rail !== state.rail) { state.rail = rail; state.limit = rail + 16; emit("rail:" + rail); }
+      };
+      state.measure();
+      setInterval(state.measure, 600);
+      window.addEventListener("resize", state.measure);
+      document.addEventListener("mousemove", (e) => {
+        const inside = e.clientX <= state.limit;
+        if (inside !== state.inside) { state.inside = inside; emit(inside ? "in" : "out"); }
+      }, true);
+      document.addEventListener("mouseleave", () => { state.inside = false; emit("leave"); }, true);
+    })();`;
+    this.iframeEl.executeJavaScript(script, true).catch(() => {});
+  }
+
+  handleGuestRail(width) {
+    const rail = Number.isFinite(width) && width > 0 && width <= DSH_MAX_RAIL_WIDTH ? width : 0;
+    if (rail === this.guestRailWidth) return;
+    this.guestRailWidth = rail;
+    this.applyRailOffset();
+    const expanded = rail === 0;
+    if (expanded !== this.isManualOpen) {
+      this.isManualOpen = expanded;
+      this.applySidebarMode();
+    }
+  }
+
+  getRailOffset() {
+    if (Number.isFinite(this.guestRailWidth)) {
+      const zoom = (this.plugin.settings.zoomLevel || 100) / 100;
+      return Math.round(this.guestRailWidth * zoom);
+    }
+    return this.plugin.settings.sidebarOffset || 52;
+  }
+
+  applyRailOffset() {
+    const offset = this.getRailOffset();
+    this.rootEl?.style.setProperty("--crisp-dsh-offset", `${offset}px`);
+    this.viewportEl?.classList.toggle("is-no-rail", offset === 0);
+  }
+
+  handleGuestHoverSignal(state) {
+    if (!this.isHoverExpanded || this.plugin.settings.sidebarMode !== "auto-hover" || this.isManualOpen) return;
+    if (state === "out" || state === "leave") {
+      this.isHoverExpanded = false;
+      this.viewportEl?.classList.remove("is-hover-expanded");
+    }
+  }
+
   getViewType() {
     return VIEW_TYPE_CRISP_DSH;
   }
@@ -953,7 +1110,7 @@ class CrispDshView extends ItemView {
     container.empty();
     
     this.rootEl = container.createDiv({ cls: "crisp-dsh-view" });
-    this.rootEl.style.setProperty("--crisp-dsh-offset", `${this.plugin.settings.sidebarOffset || 52}px`);
+    this.rootEl.style.setProperty("--crisp-dsh-offset", `${this.getRailOffset()}px`);
 
     const shellEl = this.rootEl.createDiv({ cls: "crisp-dsh-shell" });
 
@@ -1062,7 +1219,7 @@ class CrispDshView extends ItemView {
   }
 
   setupNativeHeaderActions() {
-    this.addAction(CRISP_DSH_FLIP_ICON_ID, t("折叠/展开 DSH 内部侧边栏", "Collapse/expand DSH inner sidebar"), () => this.toggleSidebar());
+    this.addAction(CRISP_DSH_FLIP_ICON_ID, t("打开/收起 DSH 侧边栏", "Open/collapse DSH sidebar"), () => this.toggleSidebar());
     this.addAction("save", t("导出最近的 DSH 会话为 Markdown 笔记", "Export a recent DSH session as a Markdown note"), () => this.plugin.saveChatToVault());
     this.addAction("terminal", t("启动 DSH Web 服务", "Start DSH web service"), () => this.plugin.startDshService());
     this.addAction("refresh-cw", t("刷新 DeepSeek Harness", "Reload DeepSeek Harness"), () => this.reload());
@@ -1109,7 +1266,7 @@ class CrispDshView extends ItemView {
     // Action 1: Toggle Sidebar Button
     this.sidebarToggleBtn = createBtn(
       ICONS.sidebar,
-      t("切换 DSH 内部侧边栏 (满宽/展开)", "Toggle DSH inner sidebar (full width / expanded)"),
+      t("打开/收起 DSH 侧边栏", "Open/collapse DSH sidebar"),
       () => this.toggleSidebar(),
       "is-sidebar",
       this.isManualOpen
@@ -1274,7 +1431,7 @@ class CrispDshView extends ItemView {
       if (this.isHoverExpanded && this.plugin.settings.sidebarMode === "auto-hover" && !this.isManualOpen) {
         const rect = this.viewportEl.getBoundingClientRect();
         const relativeX = e.clientX - rect.left;
-        const offsetLimit = (this.plugin.settings.sidebarOffset || 52) + 16;
+        const offsetLimit = this.getRailOffset() + 16;
         if (relativeX > offsetLimit) {
           this.isHoverExpanded = false;
           this.viewportEl.classList.remove("is-hover-expanded");
@@ -1290,10 +1447,10 @@ class CrispDshView extends ItemView {
       }
     });
 
-    // Sliding wrapper containing the solid 100% full height iframe
+    // Sliding wrapper containing the isolated DSH webview.
     this.frameWrapperEl = this.viewportEl.createDiv({ cls: "crisp-dsh-frame-wrapper" });
 
-    this.iframeEl = this.frameWrapperEl.createEl("iframe", {
+    this.iframeEl = this.frameWrapperEl.createEl(DSH_EMBEDDED_VIEW_TAG, {
       cls: "crisp-dsh-iframe",
       attr: {
         src: "about:blank",
@@ -1301,6 +1458,7 @@ class CrispDshView extends ItemView {
         allow: "clipboard-read; clipboard-write"
       }
     });
+    this.setupEmbeddedViewEvents();
 
     this.applyZoom();
 
@@ -1314,8 +1472,9 @@ class CrispDshView extends ItemView {
     if (!this.viewportEl) return;
     const mode = this.plugin.settings.sidebarMode || "auto-hover";
     
-    this.viewportEl.classList.remove("is-mode-hover", "is-manual-hidden", "is-mode-always", "is-hover-expanded");
+    this.viewportEl.classList.remove("is-mode-hover", "is-mode-always", "is-hover-expanded");
     this.isHoverExpanded = false;
+    this.viewportEl.classList.toggle("is-no-rail", this.getRailOffset() === 0);
 
     if (mode === "auto-hover") {
       this.viewportEl.classList.add("is-mode-hover");
@@ -1323,11 +1482,7 @@ class CrispDshView extends ItemView {
         this.viewportEl.classList.add("is-mode-always");
       }
     } else if (mode === "manual") {
-      if (this.isManualOpen) {
-        this.viewportEl.classList.add("is-mode-always");
-      } else {
-        this.viewportEl.classList.add("is-manual-hidden");
-      }
+      this.viewportEl.classList.add("is-mode-always");
     } else {
       this.viewportEl.classList.add("is-mode-always");
     }
@@ -1337,15 +1492,23 @@ class CrispDshView extends ItemView {
       this.sidebarToggleBtn.setAttribute("aria-pressed", String(this.isManualOpen));
       this.sidebarToggleBtn.setAttribute(
         "aria-label",
-        this.isManualOpen ? t("收起 DSH 内部侧边栏", "Collapse DSH inner sidebar") : t("展开 DSH 内部侧边栏", "Expand DSH inner sidebar")
+        this.isManualOpen ? t("收起 DSH 侧边栏", "Collapse DSH sidebar") : t("打开 DSH 侧边栏", "Open DSH sidebar")
       );
     }
   }
 
-  toggleSidebar() {
-    this.isManualOpen = !this.isManualOpen;
+  async toggleSidebar() {
+    const wasCollapsed = await Promise.resolve(this.iframeEl?.executeJavaScript?.(DSH_SIDEBAR_TOGGLE_SCRIPT, true)).catch(() => null);
+    if (typeof wasCollapsed !== "boolean") {
+      new Notice(t("DSH 页面尚未就绪，暂时无法切换侧边栏", "DSH page is not ready; cannot toggle its sidebar yet"));
+      return;
+    }
+    if (wasCollapsed) {
+      this.guestRailWidth = 0;
+      this.applyRailOffset();
+    }
+    this.isManualOpen = wasCollapsed;
     this.applySidebarMode();
-    new Notice(this.isManualOpen ? t("已展开 DSH 内部侧边栏", "DSH inner sidebar expanded") : t("已收起 DSH 内部侧边栏 (满宽模式)", "DSH inner sidebar collapsed (full width)"));
   }
 
   buildOfflineFallback(container) {
@@ -1477,6 +1640,17 @@ class CrispDshView extends ItemView {
   applyZoom() {
     if (!this.iframeEl) return;
     const zoom = (this.plugin.settings.zoomLevel || 100) / 100;
+    if (this.iframeEl.tagName?.toLowerCase() === "webview") {
+      this.iframeEl.style.zoom = "";
+      if (this.embeddedViewReady && typeof this.iframeEl.setZoomFactor === "function") {
+        try {
+          this.iframeEl.setZoomFactor(zoom);
+        } catch (error) {
+          // Guest not attached yet; dom-ready will reapply.
+        }
+      }
+      return;
+    }
     if (zoom !== 1) {
       this.iframeEl.style.zoom = `${zoom}`;
     } else {
@@ -1687,7 +1861,7 @@ class CrispDshView extends ItemView {
     }
     try {
       const currentSrc = this.iframeEl.getAttribute("src") || "";
-      if (!currentSrc || currentSrc === "about:blank" || !currentSrc.startsWith(url)) {
+      if (!currentSrc || currentSrc === "about:blank" || !isSameDshDocument(currentSrc, url)) {
         this.iframeEl.setAttribute("src", url);
       }
     } catch (e) {
@@ -1763,7 +1937,7 @@ class CrispDshSettingTab extends PluginSettingTab {
       .addDropdown((dropdown) =>
         dropdown
           .addOption("auto-hover", t("自动隐藏 (鼠标悬停滑出，推荐)", "Auto-hide (slide out on hover, recommended)"))
-          .addOption("manual", t("手动折叠 (点击顶部按钮切换)", "Manual (toggle with the top button)"))
+          .addOption("manual", t("手动 (窄栏常驻，顶部按钮开关侧边栏)", "Manual (rail stays, top button toggles the sidebar)"))
           .addOption("always", t("始终显示 (原始布局)", "Always show (original layout)"))
           .setValue(this.plugin.settings.sidebarMode || "auto-hover")
           .onChange(async (value) => {
@@ -1786,10 +1960,7 @@ class CrispDshSettingTab extends PluginSettingTab {
             this.plugin.settings.sidebarOffset = value;
             await this.plugin.saveSettings();
             const view = this.plugin.getActiveDshView();
-            if (view && view.contentEl) {
-              const root = view.contentEl.querySelector(".crisp-dsh-view");
-              if (root) root.style.setProperty("--crisp-dsh-offset", `${value}px`);
-            }
+            if (view) view.applyRailOffset();
           })
       );
 
@@ -2075,7 +2246,7 @@ module.exports = class CrispDshPlugin extends Plugin {
 
     this.addCommand({
       id: "toggle-dsh-sidebar",
-      name: t("切换 DSH 内部侧边栏 (满宽/展开)", "Toggle DSH inner sidebar (full width / expanded)"),
+      name: t("打开/收起 DSH 侧边栏", "Open/collapse DSH sidebar"),
       callback: () => {
         const view = this.getActiveDshView();
         if (view) view.toggleSidebar();
@@ -2736,6 +2907,7 @@ module.exports.__test = {
   sidebarIconSvg: ICONS.sidebar,
   CrispDshView,
   normalizeAllowedServerUrl,
+  isSameDshDocument,
   buildDshRpcUrl,
   buildDshSessionExportUrl,
   buildDshSessionPageRequest,
@@ -2758,6 +2930,7 @@ module.exports.__test = {
   contextItemLabel,
   suspendIframeElement,
   resumeIframeElement,
+  DSH_EMBEDDED_VIEW_TAG,
   DelayedIframeSuspension,
   CrispDshView,
   CrispDshSettingTab
