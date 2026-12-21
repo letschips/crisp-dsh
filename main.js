@@ -25,7 +25,7 @@ const UI_LOCALE = UI_ZH ? (UI_HANT ? "zh-TW" : "zh-CN") : "en-US";
 /* 繁体文案由简体文案转出来（OpenCC s2twp：台湾正体 + 台湾用语），表由 scripts/gen-hant.cjs 生成，只收源码里用到的字词。
    分两段按最长匹配替换：s 简→繁，t 台湾用语。插值进来的内容（文件名、标签）也会被转，只影响显示；
    写进笔记的内容、发给 DSH 的上下文、DSH 返回的原文都不要经过它。 */
-const HANT_TABLE = /* crisp-hant:begin */{"fp":"a7ae33fc360fd43d","s":"与 與|丢 丟|为 爲|义 義|于 於|仅 僅|从 從|仓 倉|仓库 保管庫|会 會|体 體|侧 側|修改 修改|偿 償|关 關|内 內|册 冊|写 寫|减 減|凑 湊|出使 出使|出没 出沒|出的 出的|击 擊|分钟 分鐘|前台 前台|务 務|动 動|区 區|协 協|协同 協同|历 歷|历史 歷史|压 壓|参 參|参考 參考|发 發|发送 發送|只读 只讀|史游 史游|后 後|后台 後台|后续 後續|启 啓|命令 指令|唤 喚|围 圍|图 圖|地址 位址|坏 壞|块 塊|基于 基於|处 處|处于 處於|复 復|复制 複製|头 頭|夹 夾|实 實|实录 實錄|宽 寬|对 對|导 導|导出 導出|将 將|布局 佈局|带 帶|并 並|库 庫|开 開|当 當|当前 目前|录 錄|径 徑|待发 待發|态 態|总 總|悬 懸|户 戶|护 護|拟 擬|择 擇|损 損|换 換|据 據|控制 控制|提炼 提煉|数 數|数据 數據|无 無|日志 日誌|旧 舊|时 時|明确 明確|显 顯|智能体 智慧代理|暂 暫|机 機|权 權|权限 權限|条 條|来 來|标 標|栏 欄|核心 核心|检 檢|沉淀 沉澱|没 沒|注册 註冊|测 測|浏 瀏|淀 澱|游 遊|游标 遊標|滑出 滑出|点 點|炼 煉|状 狀|现 現|界面 界面|的历 的歷|盖 蓋|目录 目錄|码 碼|确 確|确认 確認|离 離|端口 連接埠|笔 筆|系统 系統|紧 緊|线 線|终 終|经 經|结 結|给 給|统 統|绪 緒|续 續|缩 縮|自定义 自訂|节 節|范 範|范围 範圍|荐 薦|补 補|覆盖 覆蓋|观 觀|视 視|览 覽|觉 覺|认 認|让 讓|记 記|许 許|设 設|证 證|证据 證據|识 識|试 試|话 話|询 詢|该 該|说 說|请 請|读 讀|调 調|败 敗|贴 貼|跃 躍|转 轉|轮 輪|载 載|辑 輯|输 輸|输出 輸出|边 邊|达 達|过 過|运 運|返回 返回|进 進|远 遠|连 連|迟 遲|退出 退出|选 選|逻 邏|里 裏|重复 重複|鉴 鑑|钟 鍾|钮 鈕|链 鏈|链接 鏈接|键 鍵|闭 閉|问 問|间 間|隐 隱|面板 面板|页 頁|页面 頁面|顶 頂|项 項|顺 順|预 預|题 題|额 額|驻 駐","t":"代碼 程式碼|位址 位址|保存 儲存|保管庫 保管庫|刷新 重新整理|前台 前台|剪貼板 剪貼簿|卸載 解除安裝|啓 啟|圖標 圖示|導出 匯出|後台 後台|打開 開啟|指令 指令|插件 外掛|支持 支援|數據 資料|文件 檔案|文件夾 資料夾|文本 文字|智慧代理 智慧代理|智能 智慧|權限 權限|消息 訊息|爲 為|用戶 使用者|界面 介面|發送 傳送|目前 目前|粘貼 貼上|自訂 自訂|裏 裡|設置 設定|通過 透過|連接 連線|連接埠 連接埠|運行 執行|遠程 遠端|鏈接 連結|面板 面板|默認 預設|點擊 點選|鼠標 滑鼠"}/* crisp-hant:end */;
+const HANT_TABLE = /* crisp-hant:begin */{"fp":"2694159b44160b42","s":"与 與|丢 丟|为 爲|义 義|于 於|仅 僅|从 從|仓 倉|仓库 保管庫|会 會|体 體|侧 側|修改 修改|偿 償|关 關|内 內|册 冊|写 寫|写回 寫回|减 減|凑 湊|出使 出使|出没 出沒|出的 出的|击 擊|分钟 分鐘|前台 前台|务 務|动 動|区 區|协 協|协同 協同|单 單|历 歷|历史 歷史|压 壓|参 參|参考 參考|发 發|发送 發送|取回 取回|变 變|只读 只讀|史游 史游|后 後|后台 後台|后续 後續|启 啓|命令 指令|唤 喚|回单 回單|回答 回答|围 圍|图 圖|地址 位址|坏 壞|块 塊|基于 基於|处 處|处于 處於|复 復|复制 複製|头 頭|夹 夾|实 實|实录 實錄|宽 寬|对 對|导 導|导出 導出|将 將|布局 佈局|带 帶|并 並|库 庫|开 開|当 當|当前 目前|录 錄|径 徑|待发 待發|态 態|总 總|悬 懸|户 戶|护 護|拟 擬|择 擇|损 損|换 換|据 據|控制 控制|提炼 提煉|搜索 搜索|数 數|数据 數據|无 無|日志 日誌|旧 舊|时 時|明确 明確|显 顯|智能体 智慧代理|暂 暫|机 機|权 權|权限 權限|条 條|来 來|标 標|栏 欄|核心 核心|检 檢|沉淀 沉澱|没 沒|注册 註冊|测 測|浏 瀏|淀 澱|游 遊|游标 遊標|滑出 滑出|点 點|炼 煉|状 狀|现 現|界面 界面|的历 的歷|盖 蓋|目录 目錄|码 碼|确 確|确认 確認|离 離|端口 連接埠|笔 筆|系统 系統|紧 緊|线 線|终 終|经 經|结 結|给 給|统 統|绪 緒|续 續|缩 縮|自定义 自訂|节 節|范 範|范围 範圍|荐 薦|补 補|覆盖 覆蓋|观 觀|视 視|览 覽|觉 覺|认 認|让 讓|记 記|许 許|设 設|证 證|证据 證據|识 識|试 試|话 話|询 詢|该 該|说 說|请 請|读 讀|调 調|败 敗|贴 貼|跃 躍|转 轉|轮 輪|载 載|辑 輯|输 輸|输出 輸出|边 邊|达 達|过 過|运 運|返回 返回|进 進|远 遠|连 連|迟 遲|退出 退出|选 選|逻 邏|里 裏|重复 重複|鉴 鑑|钟 鍾|钮 鈕|链 鏈|链接 鏈接|键 鍵|闭 閉|问 問|间 間|隐 隱|面板 面板|页 頁|页面 頁面|顶 頂|项 項|顺 順|预 預|题 題|额 額|驻 駐","t":"代碼 程式碼|位址 位址|保存 儲存|保管庫 保管庫|刷新 重新整理|前台 前台|剪貼板 剪貼簿|卸載 解除安裝|啓 啟|圖標 圖示|導出 匯出|後台 後台|打開 開啟|指令 指令|插件 外掛|搜索 搜尋|支持 支援|數據 資料|文件 檔案|文件夾 資料夾|文本 文字|智慧代理 智慧代理|智能 智慧|權限 權限|消息 訊息|爲 為|用戶 使用者|界面 介面|發送 傳送|目前 目前|粘貼 貼上|自訂 自訂|裏 裡|設置 設定|通過 透過|連接 連線|連接埠 連接埠|運行 執行|遠程 遠端|鏈接 連結|面板 面板|默認 預設|點擊 點選|鼠標 滑鼠"}/* crisp-hant:end */;
 let hantStages = null;
 function toHant(text) {
   if (typeof text !== "string" || !/\p{Script=Han}/u.test(text)) return text;
@@ -393,6 +393,18 @@ function parseDshLaunchCommand(rawCommand) {
   return { command: tokens[0], args };
 }
 
+function localWebPreset(settings) {
+  try {
+    const url = new URL(normalizeAllowedServerUrl(settings.serverUrl));
+    if (url.protocol !== "http:" || url.port !== "3080" || url.pathname !== "/") return false;
+    const { command, args } = parseDshLaunchCommand(settings.launchCommand);
+    return (command === "npx" || command === "dsh")
+      && /^(?:@deepseek-ai\/dsh )?(?:--profile )?web --no-open$/.test(args.join(" "));
+  } catch {
+    return false;
+  }
+}
+
 function extractDshStartupUrl(output) {
   const match = String(output || "").match(/\bdsh web:\s+(https?:\/\/[^\s)\]}]+)/iu);
   return match ? match[1] : "";
@@ -539,7 +551,7 @@ function textFromBlocks(blocks) {
 function createObsidianContextItem({ kind = "note", path = "", title = "", selection = "" } = {}) {
   const normalizedPath = String(path || "").trim();
   const normalizedTitle = String(title || normalizedPath.split("/").pop() || "未命名笔记").trim();
-  const normalizedSelection = String(selection || "").trim();
+  const normalizedSelection = String(selection || "");
   const identity = [kind, normalizedPath, normalizedSelection].join("\u0000");
   return {
     id: `obsidian-context-${identity}`,
@@ -562,6 +574,7 @@ function formatObsidianContext(items) {
       lines.push(`📄 笔记: ${item.title || "未命名笔记"}`);
       if (item.path) lines.push(`📁 路径: ${item.path}`);
     }
+    if (item.body) lines.push("", "📌 笔记正文:", item.body);
     if (item.selection) {
       lines.push("", "📌 选中文本:", item.selection);
     }
@@ -576,6 +589,48 @@ function formatObsidianContext(items) {
     "",
     "💬 请基于以上上下文进行分析或解答；如需修改文件，请先说明拟修改内容。"
   ].join("\n");
+}
+
+function insertDraft(guest, origin, path, text) {
+  if (guest.location.origin !== origin || guest.location.pathname !== path) return false;
+  const fields = guest.document.querySelectorAll('[data-composer-input][data-lexical-editor][contenteditable="true"]');
+  if (fields.length !== 1 || fields[0].hasAttribute("data-composer-composing")) return false;
+  const field = fields[0];
+  const editor = field.__lexicalEditor;
+  const root = () => editor?.getEditorState()?._nodeMap?.get("root");
+  const read = () => editor?.getEditorState()?.read(() => root()?.getTextContent());
+  const before = read();
+  if (typeof before !== "string" || editor.isComposing?.()) return false;
+  if (before.includes(text)) return "duplicate";
+  const addition = (before ? "\n\n" : "") + text;
+  editor.update(() => root().selectEnd().insertRawText(addition), { discrete: true });
+  if (read() !== before + addition) return false;
+  field.focus();
+  return true;
+}
+
+function answerTexts(records) {
+  return (Array.isArray(records) ? records : []).map(record => record?.event || record)
+    .filter(event => event?.type === "assistant/message")
+    .map(({data}) => [data?.message?.content, data?.content].find(Array.isArray) || [])
+    .map(content => content
+      .filter(block => block?.type === "text" && typeof block.text === "string")
+      .map(block => block.text).join("\n\n"))
+    .filter(text => text.trim());
+}
+
+function captureTarget(view) {
+  const editor = view?.editor;
+  if (!editor || !view.file?.path.endsWith(".md") || view.getMode?.() === "preview") return null;
+  return { editor, path: view.file.path, original: editor.getValue(), selection: editor.getSelection(),
+    from: editor.getCursor("from"), to: editor.getCursor("to"), cursor: editor.getCursor() };
+}
+
+function targetMatches(target, view) {
+  const current = captureTarget(view);
+  return !!current && current.editor === target.editor && current.path === target.path
+    && current.original === target.original && current.selection === target.selection
+    && ["from", "to", "cursor"].every(key => current[key].line === target[key].line && current[key].ch === target[key].ch);
 }
 
 function contextItemLabel(item) {
@@ -830,10 +885,10 @@ class DshSessionSuggestModal extends FuzzySuggestModal {
       ? sessions
       : new DshSessionIndex().replace(sessions);
     this.sessions = this.index.items;
-    this.setPlaceholder(t(`选择要导出的 DSH 会话（索引 ${this.sessions.length} 条）`, `Choose a DSH session to export (${this.sessions.length} indexed)`));
+    this.setPlaceholder(t(`选择 DSH 会话（索引 ${this.sessions.length} 条）`, `Choose a DSH session (${this.sessions.length} indexed)`));
     this.setInstructions([
       { command: "↑↓", purpose: t("选择", "select") },
-      { command: "↵", purpose: t("确认导出", "export") },
+      { command: "↵", purpose: t("选择会话", "choose session") },
       { command: "esc", purpose: t("取消", "cancel") }
     ]);
     this.settled = false;
@@ -989,6 +1044,10 @@ class CrispDshView extends ItemView {
       const message = String(event?.message || "");
       if (!message.startsWith(DSH_GUEST_HOVER_MARKER)) return;
       const signal = message.slice(DSH_GUEST_HOVER_MARKER.length);
+      if (signal === "notes") {
+        if (this.plugin.localComposer() === this.iframeEl) this.plugin.addFileContext(true);
+        return;
+      }
       if (signal.startsWith("rail:")) {
         this.handleGuestRail(Number(signal.slice(5)));
         return;
@@ -1032,11 +1091,30 @@ class CrispDshView extends ItemView {
 
   injectGuestHoverBridge() {
     if (!this.iframeEl?.executeJavaScript) return;
+    let localServer = false;
+    try {
+      localServer = isLoopbackHostname(new URL(normalizeServerUrl(this.plugin.settings.serverUrl)).hostname);
+    } catch {}
     const script = `(() => {
       if (window.__crispDshHover) { window.__crispDshHover.rail = undefined; window.__crispDshHover.measure(); return; }
       const state = { limit: 16, inside: true, rail: undefined };
       window.__crispDshHover = state;
       const emit = (value) => console.debug(${JSON.stringify(DSH_GUEST_HOVER_MARKER)} + value);
+      document.addEventListener("keydown", event => {
+        if (!event.isTrusted || event.key !== "@" || event.isComposing || event.repeat || event.ctrlKey || event.metaKey) return;
+        const field = event.target.closest?.("[data-composer-input][data-lexical-editor]");
+        if (!field || !field.__lexicalEditor || field.hasAttribute("data-composer-composing")) return;
+        const selection = window.getSelection();
+        if (!selection?.isCollapsed || !field.contains(selection.anchorNode)) return;
+        const range = document.createRange();
+        range.selectNodeContents(field);
+        range.setEnd(selection.anchorNode, selection.anchorOffset);
+        if (/\\S$/.test(range.toString())) return;
+        if (!${JSON.stringify(localServer)}) return;
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        emit("notes");
+      }, true);
       state.measure = () => {
         const el = document.querySelector('[class*="_sidebarCol"]');
         const rect = el && el.getClientRects().length ? el.getBoundingClientRect() : null;
@@ -1223,7 +1301,8 @@ class CrispDshView extends ItemView {
     this.addAction("save", t("导出最近的 DSH 会话为 Markdown 笔记", "Export a recent DSH session as a Markdown note"), () => this.plugin.saveChatToVault());
     this.addAction("terminal", t("启动 DSH Web 服务", "Start DSH web service"), () => this.plugin.startDshService());
     this.addAction("refresh-cw", t("刷新 DeepSeek Harness", "Reload DeepSeek Harness"), () => this.reload());
-    this.addAction("file-text", t("复制当前笔记上下文供 Agent 使用", "Copy current note context for the agent"), () => this.plugin.copyActiveNoteContext());
+    this.addAction("file-text", t("引用选区或当前笔记全文", "Quote selection or entire note"), () => this.plugin.copyActiveNoteContext());
+    this.addAction("file-pen-line", t("写回单条回答", "Write an answer to a note"), () => this.plugin.writeAnswer());
     this.addAction("file-plus", t("选择文件或文件夹加入 DSH 上下文", "Add a file or folder to the DSH context"), () => this.plugin.addFileContext());
     this.addAction("external-link", t("在外部浏览器中打开", "Open in external browser"), () => this.plugin.openInBrowser());
     this.addAction("settings", t("Crisp DSH 设置", "Crisp DSH settings"), () => this.plugin.openSettingsTab());
@@ -1274,7 +1353,9 @@ class CrispDshView extends ItemView {
     this.sidebarToggleBtn.setAttribute("aria-pressed", String(this.isManualOpen));
 
     // Action 2: Copy Context
-    createBtn(ICONS.context, t("加入并复制当前笔记上下文", "Add and copy current note context"), () => this.plugin.copyActiveNoteContext(), "is-context");
+    createBtn(ICONS.context, t("引用选区或当前笔记全文", "Quote selection or entire note"), () => this.plugin.copyActiveNoteContext(), "is-context");
+    const write = createBtn("", t("写回单条回答", "Write an answer to a note"), () => this.plugin.writeAnswer(), "is-write");
+    obsidian.setIcon(write, "file-pen-line");
 
     // Action 3: Save Chat to Vault
     createBtn(ICONS.save, t("导出最近的 DSH 会话为 Markdown 笔记", "Export a recent DSH session as a Markdown note"), () => this.plugin.saveChatToVault(), "is-save");
@@ -1339,6 +1420,8 @@ class CrispDshView extends ItemView {
     });
 
     const actions = top.createDiv({ cls: "crisp-dsh-context-tray__actions" });
+    actions.createEl("button", { text: t("插入草稿", "Insert draft"), cls: "crisp-dsh-context-tray__copy" })
+      .addEventListener("click", () => this.plugin.insertPending());
     const copyBtn = actions.createEl("button", {
       cls: "crisp-dsh-context-tray__copy",
       text: t("复制", "Copy")
@@ -1387,7 +1470,8 @@ class CrispDshView extends ItemView {
     const addItem = (icon, title, onClick) => {
       menu.addItem((item) => item.setIcon(icon).setTitle(title).onClick(onClick));
     };
-    addItem("file-text", t("复制当前笔记上下文", "Copy current note context"), () => this.plugin.copyActiveNoteContext());
+    addItem("file-text", t("引用选区或当前笔记全文", "Quote selection or entire note"), () => this.plugin.copyActiveNoteContext());
+    addItem("file-pen-line", t("写回单条回答", "Write an answer to a note"), () => this.plugin.writeAnswer());
     addItem("file-plus", t("选择文件或文件夹加入上下文", "Add a file or folder to the context"), () => this.plugin.addFileContext());
     addItem("save", t("导出 DSH 会话", "Export DSH session"), () => this.plugin.saveChatToVault());
     addItem("terminal", t("启动 DSH Web 服务", "Start DSH web service"), () => this.plugin.startDshService());
@@ -1527,6 +1611,11 @@ class CrispDshView extends ItemView {
       cls: `crisp-dsh-fallback-hero ${isAuth ? "is-auth-required" : ""}`
     });
     hero.innerHTML = isAuth ? ICONS.key : ICONS.deepseek;
+
+    if (this.status === "connecting") {
+      inner.createDiv({ cls: "crisp-dsh-fallback-title", text: t("连接中...", "Connecting...") });
+      return;
+    }
 
     const port = this.extractPort(this.plugin.settings.serverUrl) || "3080";
 
@@ -2204,15 +2293,13 @@ module.exports = class CrispDshPlugin extends Plugin {
     this.registerView(VIEW_TYPE_CRISP_DSH, (leaf) => new CrispDshView(leaf, this));
 
     // Ribbon Icon
-    this.addRibbonIcon(CRISP_DSH_ICON_ID, t("打开 DeepSeek Harness (Crisp DSH)", "Open DeepSeek Harness (Crisp DSH)"), () => {
-      this.activateView();
-    });
+    this.addRibbonIcon(CRISP_DSH_ICON_ID, t("打开 DeepSeek Harness (Crisp DSH)", "Open DeepSeek Harness (Crisp DSH)"), () => this.activateView());
 
     // 1. Right-Click Context Menu Integration in Editor
     this.registerEvent(
       this.app.workspace.on("editor-menu", (menu, editor, view) => {
-        const selection = editor.getSelection().trim();
-        if (selection) {
+        const selection = editor.getSelection();
+        if (selection.trim()) {
           menu.addItem((item) => {
             item
               .setTitle(t("在 Crisp DSH 中引用选中文本", "Quote selection in Crisp DSH"))
@@ -2225,12 +2312,7 @@ module.exports = class CrispDshPlugin extends Plugin {
                   path: file?.path || "",
                   selection
                 });
-                this.addPendingContext(context);
-                const copied = await this.copyPendingContexts();
-                await this.activateView();
-                new Notice(copied
-                  ? t("已加入 DSH 上下文并复制，请在 DSH 输入框中粘贴", "Added to the DSH context and copied. Paste it into the DSH input")
-                  : t("已加入 DSH 上下文，但无法写入剪贴板，请在上方上下文条中复制", "Added to the DSH context, but the clipboard is unavailable. Copy it from the context bar above"));
+                await this.quoteContext(context, view);
               });
           });
         }
@@ -2293,8 +2375,14 @@ module.exports = class CrispDshPlugin extends Plugin {
     });
 
     this.addCommand({
+      id: "write-dsh-answer",
+      name: t("写回单条回答", "Write an answer to a note"),
+      callback: () => this.writeAnswer()
+    });
+
+    this.addCommand({
       id: "copy-note-context-to-dsh",
-      name: t("加入当前笔记上下文供 DSH 使用", "Add current note to the DSH context"),
+      name: t("引用选区或当前笔记全文", "Quote selection or entire note"),
       callback: () => this.copyActiveNoteContext()
     });
 
@@ -2319,12 +2407,13 @@ module.exports = class CrispDshPlugin extends Plugin {
         this.startDshService({ silent: true });
       }
       if (this.settings.autoOpenOnStart) {
-        this.activateView();
+        this.activateView({ startLocal: false });
       }
     });
   }
 
   async onunload() {
+    this.unloaded = true;
     this.stopDshService();
     this.app.workspace.detachLeavesOfType(VIEW_TYPE_CRISP_DSH);
   }
@@ -2342,7 +2431,7 @@ module.exports = class CrispDshPlugin extends Plugin {
     await this.saveData(this.settings);
   }
 
-  async activateView() {
+  async activateView({ startLocal = true } = {}) {
     const { workspace } = this.app;
     let leaf = null;
     const leaves = workspace.getLeavesOfType(VIEW_TYPE_CRISP_DSH);
@@ -2361,7 +2450,10 @@ module.exports = class CrispDshPlugin extends Plugin {
     }
 
     if (leaf) {
-      workspace.revealLeaf(leaf);
+      await workspace.revealLeaf(leaf);
+      if (startLocal && localWebPreset(this.settings)) {
+        await this.startDshService({ onDemand: true });
+      }
     }
   }
 
@@ -2418,14 +2510,20 @@ module.exports = class CrispDshPlugin extends Plugin {
     }
   }
 
-  getCurrentObsidianContext() {
-    const activeFile = this.app.workspace.getActiveFile();
-    if (!activeFile) return null;
+  noteView() {
+    const workspace = this.app.workspace;
+    return workspace.getActiveViewOfType(obsidian.MarkdownView) || workspace.activeEditor;
+  }
 
-    const activeView = this.app.workspace.getActiveViewOfType(obsidian.MarkdownView);
+  getCurrentObsidianContext() {
+    const activeView = this.noteView();
+    const activeFile = activeView?.file || this.app.workspace.getActiveFile();
+    if (!activeFile) return null;
+    if (activeFile.extension !== "md") return null;
+
     let selection = "";
-    if (activeView?.editor) {
-      selection = activeView.editor.getSelection().trim();
+    if (activeView?.editor && activeView.getMode?.() !== "preview") {
+      selection = activeView.editor.getSelection();
     }
 
     // Reading View has no editor selection. Only accept a DOM selection inside
@@ -2449,10 +2547,10 @@ module.exports = class CrispDshPlugin extends Plugin {
     });
   }
 
-  async addFileContext() {
+  async addFileContext(notesOnly = false) {
     const files = this.app.vault?.getAllLoadedFiles?.() || [];
     const items = files
-      .filter((file) => file?.path)
+      .filter((file) => file?.path && (!notesOnly || file.extension === "md"))
       .map((file) => createObsidianContextItem({
         kind: Array.isArray(file.children) ? "folder" : "file",
         title: file.basename || file.name || file.path,
@@ -2465,15 +2563,72 @@ module.exports = class CrispDshPlugin extends Plugin {
       return null;
     }
 
-    const selected = await new DshContextSuggestModal(this.app, items).choose();
+    const picker = new DshContextSuggestModal(this.app, items);
+    if (notesOnly) picker.setPlaceholder(t("搜索笔记并引用全文", "Search notes to quote full text"));
+    const selected = await picker.choose();
     if (!selected) return null;
-    this.addPendingContext(selected);
-    const copied = await this.copyPendingContexts();
-    await this.activateView();
-    new Notice(copied
-      ? t(`已加入「${selected.path}」并复制上下文，请在 DSH 输入框中粘贴`, `Added "${selected.path}" and copied the context. Paste it into the DSH input`)
-      : t(`已加入「${selected.path}」；请在上方上下文条中复制`, `Added "${selected.path}". Copy it from the context bar above`));
+    await this.quoteContext(selected);
     return selected;
+  }
+
+  localComposer() {
+    try {
+      const frame = this.getActiveDshView()?.iframeEl;
+      const target = normalizeAllowedServerUrl(this.settings.serverUrl);
+      return frame && isSameDshDocument(frame.getURL(), target) ? frame : null;
+    } catch {
+      return null;
+    }
+  }
+
+  async quoteContext(context, view = this.noteView()) {
+    try {
+      if (context.kind === "selection") {
+        const target = captureTarget(view);
+        this.quotedTarget = target?.selection === context.selection && target.path === context.path ? target : null;
+      } else if (context.kind !== "folder" && context.path.endsWith(".md")) {
+        const file = this.app.vault.getAbstractFileByPath(context.path);
+        context.body = view?.file === file && view?.editor && view.getMode?.() !== "preview"
+          ? view.editor.getValue() : await this.app.vault.read(file);
+      }
+      this.addPendingContext(context);
+      if (!this.localComposer()) {
+        await this.activateView();
+        const view = this.getActiveDshView();
+        for (let attempt = 0; attempt < 50 && view && !view.viewClosed && !this.unloaded; attempt++) {
+          if (!this.pendingContexts.includes(context)) return false;
+          if (view.status === "auth-required" || !isLoopbackHostname(new URL(normalizeServerUrl(this.settings.serverUrl)).hostname)) break;
+          const frame = this.localComposer();
+          if (frame && await frame.executeJavaScript(`!!document.querySelector('[data-composer-input][contenteditable="true"]')`).catch(() => false)) break;
+          await new Promise(resolve => setTimeout(resolve, 200));
+        }
+        if (this.unloaded || view?.viewClosed || !this.pendingContexts.includes(context)) return false;
+      } else {
+        await this.app.workspace.revealLeaf(this.getActiveDshView().leaf);
+      }
+      return await this.insertPending([context]);
+    } catch {
+      new Notice(t("无法引用，请检查笔记和 DSH 连接", "Check the note and DSH connection"));
+      return false;
+    }
+  }
+
+  async insertPending(items = this.getPendingContexts()) {
+    try {
+      const frame = this.localComposer();
+      if (!frame) throw new Error();
+      const { origin, pathname } = new URL(frame.getURL());
+      const text = formatObsidianContext(items).replace(/\r\n?/g, "\n");
+      const result = await frame.executeJavaScript(`(${insertDraft})(window, ...${JSON.stringify([origin, pathname, text])})`);
+      if (!result) throw new Error();
+      for (const item of items) this.removePendingContext(item.id);
+      frame.focus();
+      new Notice(result === "duplicate" ? t("草稿已包含该引用", "Already in draft") : t("已插入草稿，尚未发送", "Inserted into draft, not sent"));
+      return true;
+    } catch {
+      new Notice(t("请检查本机 DSH 草稿，缺少引用时点「插入草稿」", "Check your local DSH draft. Retry if the quote is missing."));
+      return false;
+    }
   }
 
   refreshViewStatus() {
@@ -2529,9 +2684,9 @@ module.exports = class CrispDshPlugin extends Plugin {
     }
   }
 
-  async startDshService({ silent = false } = {}) {
+  async startDshService({ silent = false, onDemand = false } = {}) {
     if (this.dshStartPromise) return this.dshStartPromise;
-    this.dshStartPromise = this.launchDshService({ silent });
+    this.dshStartPromise = this.launchDshService({ silent, onDemand });
     try {
       return await this.dshStartPromise;
     } finally {
@@ -2539,17 +2694,18 @@ module.exports = class CrispDshPlugin extends Plugin {
     }
   }
 
-  async launchDshService({ silent = false } = {}) {
+  async launchDshService({ silent = false, onDemand = false } = {}) {
     if (this.dshProcess && !this.dshProcess.killed && this.dshProcess.exitCode === null) {
-      if (!silent) new Notice(t("Crisp DSH 已经在启动服务", "Crisp DSH is already starting the service"));
+      if (!silent && !onDemand) new Notice(t("Crisp DSH 已经在启动服务", "Crisp DSH is already starting the service"));
       return true;
     }
 
     const configuredServerStatus = await this.probeConfiguredServer();
+    if (this.unloaded || (onDemand && !localWebPreset(this.settings))) return false;
     if (configuredServerStatus) {
       const view = this.getActiveDshView();
       if (view) await view.checkConnection(true);
-      if (!silent) {
+      if (!silent && !onDemand) {
         new Notice(configuredServerStatus === 401 || configuredServerStatus === 403
           ? t("DSH 服务已在运行，但当前需要鉴权；未重复启动", "DSH is already running but needs authentication. Not started again")
           : t("DSH 服务已在运行，未重复启动", "DSH is already running. Not started again"));
@@ -2566,11 +2722,19 @@ module.exports = class CrispDshPlugin extends Plugin {
     }
 
     const cwd = this.app.vault.adapter.getBasePath?.() || process.cwd();
+    const env = { ...process.env };
+    if (process.platform === "darwin") {
+      env.PATH = [env.PATH, "/opt/homebrew/bin", "/usr/local/bin"].filter(Boolean).join(":");
+      if (onDemand && launch.command === "npx") {
+        const installed = ["/opt/homebrew/bin/dsh", "/usr/local/bin/dsh"].find(file => require("fs").existsSync(file));
+        if (installed) launch = { command: installed, args: launch.args.slice(1) };
+      }
+    }
     let child;
     try {
       child = spawn(launch.command, launch.args, {
         cwd,
-        env: { ...process.env },
+        env,
         detached: false,
         stdio: ["ignore", "pipe", "pipe"]
       });
@@ -2581,6 +2745,7 @@ module.exports = class CrispDshPlugin extends Plugin {
 
     this.dshProcess = child;
     this.dshProcessOwned = true;
+    this.getActiveDshView()?.updateStatus("connecting");
     let startupBuffer = "";
     let adoptedStartupUrl = "";
     const consumeOutput = (chunk) => {
@@ -2608,7 +2773,7 @@ module.exports = class CrispDshPlugin extends Plugin {
       this.getActiveDshView()?.updateStatus("offline");
     });
 
-    if (!silent) new Notice(t("正在启动 DSH Web 服务…", "Starting DSH web service…"));
+    if (!silent && !onDemand) new Notice(t("正在启动 DSH Web 服务…", "Starting DSH web service…"));
     return true;
   }
 
@@ -2648,12 +2813,100 @@ module.exports = class CrispDshPlugin extends Plugin {
       new Notice(t("当前没有处于活动状态的 Markdown 笔记", "No active Markdown note"));
       return false;
     }
-    this.addPendingContext(context);
-    const copied = await this.copyPendingContexts();
-    new Notice(copied
-      ? t(`已加入笔记 [${context.title}] 上下文并复制，请在 DSH 输入框中粘贴`, `Added note [${context.title}] to the context and copied it. Paste it into the DSH input`)
-      : t(`已加入笔记 [${context.title}] 上下文；请在上方上下文条中复制`, `Added note [${context.title}] to the context. Copy it from the context bar above`));
-    return copied;
+    return this.quoteContext(context);
+  }
+
+  async writeAnswer() {
+    const target = captureTarget(this.noteView());
+    try {
+      const sessions = listExportableSessions(await this.listDshSessions(), this.app.vault.adapter.getBasePath());
+      if (!sessions.length) return new Notice(t("当前库暂无会话", "No sessions for this vault"));
+      const session = await this.chooseDshSession(sessions);
+      if (!session) return;
+      let answers;
+      try {
+        answers = answerTexts(await this.readDshSessionPage(session, MAX_DSH_PAGE_MESSAGE_LIMIT));
+      } catch {
+        answers = [];
+      }
+      if (!answers.length) {
+        const archive = await this.fetchDshSessionArchive(session.sessionId);
+        answers = answerTexts(parseSessionLogText(archive[0].content));
+      }
+      if (!answers.length) return new Notice(t("此会话没有文字回答", "No text answers in this session"));
+      const picker = new DshContextSuggestModal(this.app, answers.map((text, index) => ({
+        path: `${index + 1} · ${text.replace(/\s+/g, " ").slice(0, 140)}`, text
+      })).reverse());
+      picker.setPlaceholder(t("搜索并选择一条回答", "Find an answer"));
+      picker.setInstructions([{command: "↵", purpose: t("预览", "Preview")}]);
+      const choice = await picker.choose();
+      if (choice && !this.unloaded) this.previewAnswer(choice.text, target);
+    } catch {
+      new Notice(t("无法读取回答，请检查 DSH 连接", "Cannot load answers. Check the DSH connection."));
+    }
+  }
+
+  previewAnswer(text, target) {
+    const modal = new obsidian.Modal(this.app);
+    modal.titleEl.setText(t("写回单条回答", "Write an answer to a note"));
+    const body = modal.contentEl;
+    const mode = body.createEl("select", {attr: {"aria-label": t("写入方式", "Destination")}});
+    const option = (value, label) => mode.createEl("option", { value, text: label });
+    if (target) {
+      option("cursor", t("在当前位置插入", "Insert at cursor"));
+      option("append", t("追加到笔记末尾", "Append to note"));
+      if (target.selection) option("replace", t("替换选区", "Replace selection"));
+    }
+    option("new", t("保存为新笔记", "Save as new note"));
+    const folder = normalizePath(this.settings.exportFolder || DEFAULT_EXPORT_FOLDER);
+    const path = normalizePath(`${folder}/DSH-${utcTimestamp(new Date())}-${Date.now()}.md`);
+    const destination = body.createEl("p", {cls: "crisp-dsh-destination"});
+    const removed = body.createDiv();
+    removed.createEl("strong", {text: t("− 原选区", "− Original selection")});
+    removed.createEl("pre", {text: target?.selection || "", cls: "crisp-dsh-preview is-before"});
+    const label = body.createEl("strong");
+    body.createEl("pre", {text, cls: "crisp-dsh-preview"});
+    const actions = body.createDiv({cls: "modal-button-container"});
+    actions.createEl("button", {text: t("取消", "Cancel")}).onclick = () => modal.close();
+    const confirm = actions.createEl("button", {cls: "mod-cta"});
+    mode.onchange = () => {
+      const replace = mode.value === "replace";
+      removed.hidden = !replace;
+      label.setText(replace ? t("+ 替换后", "+ Replacement") : "Markdown");
+      destination.setText(mode.value === "new" ? path : `${target.path} · L${mode.value === "append" ? target.original.split("\n").length : target.cursor.line + 1}`);
+      confirm.setText(replace ? t("确认替换", "Confirm replacement") : t("确认写入", "Confirm write"));
+    };
+    mode.onchange();
+    confirm.onclick = async () => {
+      if (confirm.disabled || this.unloaded) return;
+      confirm.disabled = true;
+      try {
+        if (mode.value === "new") {
+          await this.ensureFolderExists(folder);
+          await this.app.vault.create(path, text);
+        } else {
+          const view = this.noteView();
+          const replace = mode.value === "replace";
+          if (!targetMatches(target, view) || (replace && this.quotedTarget?.path === target.path && !targetMatches(this.quotedTarget, view))) {
+            new Notice(t("笔记或选区已变化，未写入。请重新选择并引用", "Note or selection changed. Select and quote again."));
+            return;
+          }
+          const editor = target.editor;
+          if (replace) editor.replaceRange(text, target.from, target.to);
+          else if (mode.value === "append") editor.replaceRange((target.original ? "\n\n" : "") + text, editor.offsetToPos(target.original.length));
+          else editor.replaceRange(text, target.cursor);
+          this.quotedTarget = null;
+        }
+        modal.close();
+        if (mode.value !== "new") target.editor.focus();
+        new Notice(t("回答已写入笔记", "Answer saved to note"));
+      } catch {
+        new Notice(t("写入失败，请检查目标笔记", "Write failed. Check the destination."));
+      } finally {
+        confirm.disabled = false;
+      }
+    };
+    modal.open();
   }
 
   async ensureFolderExists(folderPath) {
@@ -2902,6 +3155,7 @@ module.exports = class CrispDshPlugin extends Plugin {
 };
 
 module.exports.__test = {
+  answerTexts, captureTarget, targetMatches, insertDraft,
   DshSessionSuggestModal,
   DshContextSuggestModal,
   sidebarIconSvg: ICONS.sidebar,

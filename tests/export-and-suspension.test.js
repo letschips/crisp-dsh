@@ -45,6 +45,39 @@ test("both pickers resolve the chosen item after Obsidian closes the modal first
   }
 });
 
+test("only an explicit open starts the local service, including on a restored leaf", async () => {
+  const plugin = new CrispDshPlugin();
+  const commands = {};
+  let click;
+  let ready;
+  let starts = 0;
+  const leaf = {};
+  plugin.app = { workspace: {
+    on() {},
+    onLayoutReady(callback) { ready = callback; },
+    getLeavesOfType: () => [leaf],
+    revealLeaf() {}
+  } };
+  plugin.loadData = async () => ({ autoOpenOnStart: true });
+  plugin.addRibbonIcon = (icon, label, callback) => { click = callback; };
+  plugin.addCommand = command => { commands[command.id] = command.callback; };
+  plugin.registerEvent = plugin.registerView = plugin.addSettingTab = () => {};
+  plugin.launchDshService = async () => { starts++; };
+  await plugin.onload();
+  await ready();
+  assert.equal(starts, 0);
+  await click();
+  assert.equal(starts, 1);
+  await commands["open-crisp-dsh"]();
+  assert.equal(starts, 2);
+  plugin.settings.allowRemoteServer = true;
+  for (const url of ["https://example.org", "http://localhost:8888", "invalid"]) {
+    plugin.settings.serverUrl = url;
+    await click();
+  }
+  assert.equal(starts, 2);
+});
+
 test("concurrent start requests share the same pending launch", async () => {
   const plugin = Object.create(CrispDshPlugin.prototype);
   let calls = 0;
@@ -374,6 +407,44 @@ test("normalizeExportMode keeps the two supported export profiles explicit", () 
   assert.equal(normalizeExportMode("research-card"), "research-card");
   assert.equal(normalizeExportMode("full-evidence"), "full-evidence");
   assert.equal(normalizeExportMode("unknown"), "research-card");
+});
+
+test("answer picker keeps original Markdown and excludes tool and user messages", () => {
+  const markdown = "    code\n\n- [link](url)  \n```js\n42\n```";
+  const record = type => ({ event: { type, data: { message: { content: [
+    { type: "thinking", text: "private" }, { type: "text", text: markdown }
+  ] } } } });
+  assert.deepEqual(CrispDshPlugin.__test.answerTexts([record("user/message"), record("assistant/message")]), [markdown]);
+});
+
+test("writeback rejects moved selection, edited text and changed file even with same editor", () => {
+  const { captureTarget, targetMatches } = CrispDshPlugin.__test;
+  let line = 1;
+  let text = "one\nparagraph";
+  const editor = { getValue: () => text, getSelection: () => "paragraph",
+    getCursor: side => ({line, ch: side === "from" ? 0 : 9}) };
+  const view = { editor, file: {path: "one.md"} };
+  const target = captureTarget(view);
+  assert.ok(targetMatches(target, view));
+  line++;
+  assert.ok(!targetMatches(target, view));
+  line--;
+  text += "!";
+  assert.ok(!targetMatches(target, view));
+  text = "one\nparagraph";
+  view.file.path = "two.md";
+  assert.ok(!targetMatches(target, view));
+});
+
+test("draft insertion fails closed on navigation and skips duplicate references", () => {
+  const { insertDraft } = CrispDshPlugin.__test;
+  const field = { hasAttribute: () => false, __lexicalEditor: {
+    getEditorState: () => ({read: callback => callback(), _nodeMap: new Map([["root", {getTextContent: () => "existing\nreference"}]])})
+  }};
+  const guest = { location: {origin: "http://localhost",pathname: "/"}, document: {querySelectorAll: () => [field]} };
+  assert.equal(insertDraft(guest, "http://localhost", "/", "reference"), "duplicate");
+  guest.location.origin = "https://elsewhere.example";
+  assert.equal(insertDraft(guest, "http://localhost", "/", "reference"), false);
 });
 
 test("formatObsidianContext preserves explicit note, selection, and folder references", () => {

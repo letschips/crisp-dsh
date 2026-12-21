@@ -10,7 +10,8 @@ Part of the **Crisp Series** for Obsidian by [letschips](https://github.com/lets
 
 - **🐳 Native Right Sidebar Workspace**: Seamlessly embeds DeepSeek Harness Web interface (`http://127.0.0.1:3080`) directly into Obsidian's right sidebar.
 - **⚡ Smart Hover Navigation Rail**: Automatically tucks away the internal left icon rail to give 100% full width to your chat and input box. Hovering near the left edge smoothly reveals the navigation drawer.
-- **✍️ Obsidian Context Bridge**: Select text in a markdown note, right-click `Quote selection in Crisp DSH` (`在 Crisp DSH 中引用选中文本` in Chinese), or choose files/folders from the native action menu. The selected references stay visible in a removable context tray and are copied as explicit context for pasting into DSH.
+- **✍️ Quote notes**: Right-click a selection, quote the active note, or type `@` at the beginning of a local DSH draft or after whitespace to search notes. Markdown files include the full text unless you quote a selection. Other files and folders include only their path. Review the draft before sending. If the local Lexical editor is unavailable, use the tray to retry or copy manually.
+- **Write an answer to a note**: Choose a vault session and a single assistant reply from recent history. Preview its Markdown, then confirm insertion, append, selection replacement or creation in the export folder. Open a note in editing mode for in-place actions. Use the editor's Undo for those actions.
 - **📥 Confirmed Session Export**: Click `📥` to choose the exact DSH session to export. The plugin reads DeepSeek Harness's authenticated `GET /api/session.export` ZIP route and converts the root JSONL log to Markdown. Re-exporting the same session refreshes only its managed transcript block while preserving human notes and its stable ID.
 - **🗂️ Bounded Research Export**: Research-card mode reads a bounded recent window through DSH's official `session/page` API, while full-evidence mode preserves the complete JSONL files from the official ZIP export.
 - **🚀 Managed DSH Startup**: The offline card, command palette, and view actions can start the official `dsh --profile web` surface without shell evaluation or duplicate startup when a service is already reachable.
@@ -24,28 +25,20 @@ Part of the **Crisp Series** for Obsidian by [letschips](https://github.com/lets
 
 ### DSH compatibility boundary
 
-Crisp DSH remains an Obsidian integration layer around the official DeepSeek Harness Web UI. It does not replace DSH's Agent runtime, model selection, permission controls, file tools, MCP, or session UI. Its small native bridge uses the current typed API Gateway envelope (`payload.args`) for session listing and bounded history pages, plus the official session-log export route for full Markdown evidence export. Obsidian context is only sent to DSH when the user explicitly copies it and pastes it into the DSH composer. In `Manual Toggle` mode the header button drives DSH's own sidebar toggle (the same as `Cmd+B` inside DSH) instead of resizing the embedded page. Tokenized setup URLs (`?token=...`) are treated as the same document after DSH redirects, so health checks never reload the page.
+Crisp DSH wraps the official DeepSeek Harness Web UI. The bridge uses the typed API Gateway envelope (`payload.args`) for session listing and history pages, plus session-log export for full Markdown evidence. Quoting places content in the local DSH draft, which DSH may persist. The plugin never submits the draft. In `Manual Toggle` mode the header button drives DSH's own sidebar toggle. Tokenized setup URLs (`?token=...`) are treated as the same document after DSH redirects.
 
 ---
 
 ## 🚀 Quick Start
 
-### 1. Start DeepSeek Harness Web Service
-
-Run the official DeepSeek Harness web command in your terminal:
-
-```bash
-npx @deepseek-ai/dsh --profile web
-```
-
-By default, the web interface will be accessible at `http://127.0.0.1:3080`.
-
-### 2. Open Crisp DSH in Obsidian
+### Open Crisp DSH in Obsidian
 
 - Click the **Bot (🤖) ribbon icon** in the left ribbon bar, or
 - Run `Crisp DSH: 在右侧栏打开 DeepSeek Harness` from the Command Palette (`Cmd + P`).
 
-If the service is offline, use **启动 DSH 服务** on the fallback card or from the Command Palette. The plugin starts the official web profile with `--no-open` and adopts the authenticated startup URL automatically.
+With the default local address and official web preset, opening the panel starts DSH on demand with `--no-open` and uses the authenticated startup URL automatically. On macOS this prefers an installed Homebrew DSH over npx. Restoring the workspace does not launch the service unless startup is explicitly enabled.
+
+An existing service is reused. If it requires a fresh token, use its launch link or stop that external service when idle and reopen Crisp DSH. Custom commands and ports still have the manual **启动 DSH 服务** action.
 
 ---
 

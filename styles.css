@@ -223,7 +223,28 @@
   outline-offset: 2px;
 }
 
-@container crisp-dsh (max-width: 520px) {
+.crisp-dsh-destination {
+  overflow-wrap: anywhere;
+  color: var(--text-muted);
+  font-size: var(--font-ui-small);
+}
+
+pre.crisp-dsh-preview {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-height: 24vh;
+  overflow: auto;
+  padding: 12px;
+  border-radius: var(--radius-m);
+  background: var(--background-secondary);
+  border-inline-start: 3px solid var(--interactive-accent);
+}
+
+pre.crisp-dsh-preview.is-before {
+  border-color: var(--text-error);
+}
+
+@container crisp-dsh (max-width: 580px) {
   .crisp-dsh-action-btn.is-context,
   .crisp-dsh-action-btn.is-save,
   .crisp-dsh-action-btn.is-refresh,
