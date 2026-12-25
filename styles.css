@@ -365,7 +365,7 @@ pre.crisp-dsh-preview.is-before {
   min-width: 0;
   overflow: hidden;
   color: var(--text-muted);
-  font-size: 10.5px;
+  font-size: 11px;
   font-weight: 600;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -392,7 +392,7 @@ pre.crisp-dsh-preview.is-before {
 .crisp-dsh-context-tray__clear {
   padding: 2px 5px;
   border-radius: 5px;
-  font-size: 10px;
+  font-size: 11px;
 }
 
 .crisp-dsh-context-tray__copy:hover,
@@ -420,7 +420,7 @@ pre.crisp-dsh-preview.is-before {
   border-radius: 999px;
   background: color-mix(in srgb, var(--crisp-dsh-accent) 8%, transparent);
   color: var(--text-normal);
-  font-size: 10px;
+  font-size: 11px;
 }
 
 .crisp-dsh-context-chip__text {
@@ -433,7 +433,7 @@ pre.crisp-dsh-preview.is-before {
 .crisp-dsh-context-chip__meta {
   flex-shrink: 0;
   color: var(--text-faint);
-  font-size: 9px;
+  font-size: 11px;
 }
 
 .crisp-dsh-context-chip__remove {
@@ -668,7 +668,7 @@ pre.crisp-dsh-preview.is-before {
 
 .crisp-dsh-code-text {
   font-family: var(--font-monospace);
-  font-size: 10.5px;
+  font-size: 11px;
   color: #4D6BFE;
   word-break: break-all;
   user-select: all;
@@ -681,7 +681,7 @@ pre.crisp-dsh-preview.is-before {
   background: color-mix(in srgb, var(--background-secondary) 80%, transparent);
   border: 1px solid var(--crisp-dsh-border);
   color: var(--text-muted);
-  font-size: 10px;
+  font-size: 11px;
   padding: 3px 6px;
   border-radius: 4px;
   cursor: pointer;
