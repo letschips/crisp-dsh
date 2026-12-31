@@ -13,7 +13,7 @@ Part of the **Crisp Series** for Obsidian by [letschips](https://github.com/lets
 - **✍️ Quote notes**: Right-click a selection, quote the active note, or type `@` at the beginning of a local DSH draft or after whitespace to search notes. Markdown files include the full text unless you quote a selection. Other files and folders include only their path. Review the draft before sending. If the local Lexical editor is unavailable, use the tray to retry or copy manually.
 - **Write an answer to a note**: Choose a vault session and a single assistant reply from recent history. Preview its Markdown, then confirm insertion, append, selection replacement or creation in the export folder. Open a note in editing mode for in-place actions. Use the editor's Undo for those actions.
 - **📥 Confirmed Session Export**: Click `📥` to choose the exact DSH session to export. The plugin reads DeepSeek Harness's authenticated `GET /api/session.export` ZIP route and converts the root JSONL log to Markdown. Re-exporting the same session refreshes only its managed transcript block while preserving human notes and its stable ID.
-- **🗂️ Bounded Research Export**: Research-card mode reads a bounded recent window through DSH's official `session/page` API, while full-evidence mode preserves the complete JSONL files from the official ZIP export.
+- **🗂️ Bounded Research Export**: Research-card mode reads a bounded recent window through DSH's official `session/events` API, while full-evidence mode preserves the complete JSONL files from the official ZIP export.
 - **🚀 Managed DSH Startup**: The offline card, command palette, and view actions can start the official `dsh --profile web` surface without shell evaluation or duplicate startup when a service is already reachable.
 - **🔋 Delayed Background Suspension**: When the sidebar is hidden or Obsidian is backgrounded, the plugin stops health probes immediately and unloads the iframe only after five minutes of inactivity.
 - **📐 Responsive Sidebar Header**: Narrow sidebars keep the internal sidebar toggle and live status visible while moving secondary actions into a keyboard-friendly native menu.
@@ -71,7 +71,7 @@ An existing service is reused. If it requires a fresh token, use its launch link
 | **Sidebar Offset** | Internal icon sidebar width compensation | `52px` |
 | **Zoom Level** | Interface scaling (85% ~ 105%) | `100%` |
 | **Export Folder** | Vault folder path for real-session export | `Topics/self-media/research/content-projects/dsh-explorations` |
-| **Export Mode** | `Research Card` (bounded `session/page`) / `Full Evidence` (complete JSONL) | `Research Card` |
+| **Export Mode** | `Research Card` (bounded `session/events`) / `Full Evidence` (complete JSONL) | `Research Card` |
 | **Research Card Message Limit** | Number of recent logical messages read for a bounded export | `24` |
 | **Smart Battery Saver** | Suspend health probes when tab is hidden | `Enabled` |
 | **Auto Check Interval** | Background heartbeat probe frequency | `15s` |
