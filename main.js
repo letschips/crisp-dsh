@@ -25,7 +25,7 @@ const UI_LOCALE = UI_ZH ? (UI_HANT ? "zh-TW" : "zh-CN") : "en-US";
 /* 繁体文案由简体文案转出来（OpenCC s2twp：台湾正体 + 台湾用语），表由 scripts/gen-hant.cjs 生成，只收源码里用到的字词。
    分两段按最长匹配替换：s 简→繁，t 台湾用语。插值进来的内容（文件名、标签）也会被转，只影响显示；
    写进笔记的内容、发给 DSH 的上下文、DSH 返回的原文都不要经过它。 */
-const HANT_TABLE = /* crisp-hant:begin */{"fp":"2694159b44160b42","s":"与 與|丢 丟|为 爲|义 義|于 於|仅 僅|从 從|仓 倉|仓库 保管庫|会 會|体 體|侧 側|修改 修改|偿 償|关 關|内 內|册 冊|写 寫|写回 寫回|减 減|凑 湊|出使 出使|出没 出沒|出的 出的|击 擊|分钟 分鐘|前台 前台|务 務|动 動|区 區|协 協|协同 協同|单 單|历 歷|历史 歷史|压 壓|参 參|参考 參考|发 發|发送 發送|取回 取回|变 變|只读 只讀|史游 史游|后 後|后台 後台|后续 後續|启 啓|命令 指令|唤 喚|回单 回單|回答 回答|围 圍|图 圖|地址 位址|坏 壞|块 塊|基于 基於|处 處|处于 處於|复 復|复制 複製|头 頭|夹 夾|实 實|实录 實錄|宽 寬|对 對|导 導|导出 導出|将 將|布局 佈局|带 帶|并 並|库 庫|开 開|当 當|当前 目前|录 錄|径 徑|待发 待發|态 態|总 總|悬 懸|户 戶|护 護|拟 擬|择 擇|损 損|换 換|据 據|控制 控制|提炼 提煉|搜索 搜索|数 數|数据 數據|无 無|日志 日誌|旧 舊|时 時|明确 明確|显 顯|智能体 智慧代理|暂 暫|机 機|权 權|权限 權限|条 條|来 來|标 標|栏 欄|核心 核心|检 檢|沉淀 沉澱|没 沒|注册 註冊|测 測|浏 瀏|淀 澱|游 遊|游标 遊標|滑出 滑出|点 點|炼 煉|状 狀|现 現|界面 界面|的历 的歷|盖 蓋|目录 目錄|码 碼|确 確|确认 確認|离 離|端口 連接埠|笔 筆|系统 系統|紧 緊|线 線|终 終|经 經|结 結|给 給|统 統|绪 緒|续 續|缩 縮|自定义 自訂|节 節|范 範|范围 範圍|荐 薦|补 補|覆盖 覆蓋|观 觀|视 視|览 覽|觉 覺|认 認|让 讓|记 記|许 許|设 設|证 證|证据 證據|识 識|试 試|话 話|询 詢|该 該|说 說|请 請|读 讀|调 調|败 敗|贴 貼|跃 躍|转 轉|轮 輪|载 載|辑 輯|输 輸|输出 輸出|边 邊|达 達|过 過|运 運|返回 返回|进 進|远 遠|连 連|迟 遲|退出 退出|选 選|逻 邏|里 裏|重复 重複|鉴 鑑|钟 鍾|钮 鈕|链 鏈|链接 鏈接|键 鍵|闭 閉|问 問|间 間|隐 隱|面板 面板|页 頁|页面 頁面|顶 頂|项 項|顺 順|预 預|题 題|额 額|驻 駐","t":"代碼 程式碼|位址 位址|保存 儲存|保管庫 保管庫|刷新 重新整理|前台 前台|剪貼板 剪貼簿|卸載 解除安裝|啓 啟|圖標 圖示|導出 匯出|後台 後台|打開 開啟|指令 指令|插件 外掛|搜索 搜尋|支持 支援|數據 資料|文件 檔案|文件夾 資料夾|文本 文字|智慧代理 智慧代理|智能 智慧|權限 權限|消息 訊息|爲 為|用戶 使用者|界面 介面|發送 傳送|目前 目前|粘貼 貼上|自訂 自訂|裏 裡|設置 設定|通過 透過|連接 連線|連接埠 連接埠|運行 執行|遠程 遠端|鏈接 連結|面板 面板|默認 預設|點擊 點選|鼠標 滑鼠"}/* crisp-hant:end */;
+const HANT_TABLE = /* crisp-hant:begin */{"fp":"5bd41d9672a95fd3","s":"与 與|丢 丟|为 爲|义 義|于 於|仅 僅|从 從|仓 倉|仓库 保管庫|会 會|体 體|侧 側|修改 修改|偿 償|关 關|内 內|册 冊|写 寫|写回 寫回|减 減|凑 湊|几 幾|几分 幾分|几分钟 幾分鐘|出使 出使|出没 出沒|出的 出的|击 擊|分钟 分鐘|前台 前台|务 務|动 動|区 區|协 協|协同 協同|单 單|历 歷|历史 歷史|压 壓|参 參|参考 參考|发 發|发送 發送|取回 取回|变 變|只读 只讀|史游 史游|后 後|后会 後會|后台 後台|后续 後續|启 啓|命令 指令|唤 喚|回单 回單|回答 回答|围 圍|图 圖|地址 位址|坏 壞|块 塊|基于 基於|处 處|处于 處於|复 復|复制 複製|头 頭|夹 夾|完成后 完成後|实 實|实录 實錄|宽 寬|对 對|导 導|导出 導出|将 將|布局 佈局|带 帶|并 並|库 庫|开 開|当 當|当前 目前|录 錄|径 徑|待发 待發|态 態|总 總|悬 懸|户 戶|护 護|拟 擬|择 擇|损 損|换 換|据 據|控制 控制|提炼 提煉|搜索 搜索|数 數|数据 數據|无 無|日志 日誌|旧 舊|时 時|明确 明確|显 顯|智能体 智慧代理|暂 暫|机 機|权 權|权限 權限|条 條|来 來|标 標|栏 欄|核心 核心|检 檢|沉淀 沉澱|没 沒|注册 註冊|测 測|浏 瀏|淀 澱|游 遊|游标 遊標|滑出 滑出|点 點|炼 煉|状 狀|现 現|界面 界面|的历 的歷|盖 蓋|目录 目錄|码 碼|确 確|确认 確認|离 離|端口 連接埠|笔 筆|系统 系統|紧 緊|线 線|终 終|经 經|结 結|给 給|统 統|绪 緒|续 續|缩 縮|自定义 自訂|节 節|范 範|范围 範圍|荐 薦|补 補|装 裝|覆盖 覆蓋|观 觀|视 視|览 覽|觉 覺|认 認|让 讓|记 記|许 許|设 設|证 證|证据 證據|识 識|试 試|话 話|询 詢|该 該|说 說|请 請|读 讀|调 調|败 敗|贴 貼|跃 躍|转 轉|轮 輪|载 載|辑 輯|输 輸|输出 輸出|边 邊|达 達|过 過|运 運|返回 返回|进 進|远 遠|连 連|迟 遲|退出 退出|选 選|逻 邏|里 裏|重复 重複|鉴 鑑|钟 鍾|钮 鈕|链 鏈|链接 鏈接|键 鍵|闭 閉|问 問|间 間|隐 隱|面板 面板|页 頁|页面 頁面|顶 頂|项 項|顺 順|预 預|题 題|额 額|驻 駐","t":"代碼 程式碼|位址 位址|保存 儲存|保管庫 保管庫|刷新 重新整理|前台 前台|剪貼板 剪貼簿|卸載 解除安裝|啓 啟|圖標 圖示|導出 匯出|後台 後台|打開 開啟|指令 指令|插件 外掛|搜索 搜尋|支持 支援|數據 資料|文件 檔案|文件夾 資料夾|文本 文字|智慧代理 智慧代理|智能 智慧|權限 權限|消息 訊息|爲 為|用戶 使用者|界面 介面|發送 傳送|目前 目前|粘貼 貼上|自訂 自訂|裏 裡|設置 設定|通過 透過|連接 連線|連接埠 連接埠|運行 執行|遠程 遠端|鏈接 連結|面板 面板|默認 預設|點擊 點選|鼠標 滑鼠"}/* crisp-hant:end */;
 let hantStages = null;
 function toHant(text) {
   if (typeof text !== "string" || !/\p{Script=Han}/u.test(text)) return text;
@@ -410,6 +410,23 @@ function extractDshStartupUrl(output) {
   return match ? match[1] : "";
 }
 
+// npm and DSH print the real cause last; keep it short and never surface the launch token.
+function dshStartFailureReason(output) {
+  const lines = String(output || "")
+    .replace(/\x1b\[[0-9;?]*[A-Za-z]/gu, "")
+    .replace(/([?&]token=)[^\s&]+/giu, "$1…")
+    .split(/\r?\n/u)
+    .map(line => line.trim())
+    .filter(line => line && !/^npm (?:warn|notice)\b/iu.test(line) && !/complete log of this run|debug-\d+\.log/iu.test(line));
+  const errors = lines.filter(line => /error|ERR!|not found|unsupported|EADDRINUSE|required/iu.test(line));
+  return (errors.length ? errors : lines).slice(-3).join("\n").slice(-400);
+}
+
+function formatElapsed(ms) {
+  const seconds = Math.max(0, Math.floor(ms / 1000));
+  return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
+}
+
 function buildDshSessionPageRequest(session, maxMessages) {
   const sessionId = String(session?.sessionId || "");
   const throughSeq = Number(session?.projections?.asOfSeq);
@@ -696,7 +713,7 @@ function formatManagedEvidenceBlock({ exportMode, messageLimit, evidenceEntries 
     body = [
       "## 证据范围",
       "",
-      `研究卡片模式：使用 DSH 官方 "session/page" 读取最近 ${metadata.messageLimit} 条逻辑消息，仅保留用户与 Agent 文本。`,
+      `研究卡片模式：使用 DSH 官方 "session/events" 读取最近 ${metadata.messageLimit} 条逻辑消息，仅保留用户与 Agent 文本。`,
       "完整会话日志仍保留在 DSH 中，需要时可切换为“完整证据”模式重新导出。"
     ].join("\n");
   }
@@ -1612,6 +1629,17 @@ class CrispDshView extends ItemView {
     });
     hero.innerHTML = isAuth ? ICONS.key : ICONS.deepseek;
 
+    if (!isAuth && this.plugin.isDshStarting?.()) {
+      inner.createDiv({ cls: "crisp-dsh-fallback-title", text: t("正在启动 DSH 服务", "Starting the DSH service") });
+      inner.createDiv({
+        cls: "crisp-dsh-fallback-desc",
+        text: t("首次启动或官方更新后要先下载安装，可能需要几分钟。完成后会自动连接，请不要退出 Obsidian。", "The first start, or the first after a DSH update, downloads and installs it and can take a few minutes. It connects by itself when done. Keep Obsidian open.")
+      });
+      this.startElapsedEl = inner.createDiv({ cls: "crisp-dsh-fallback-desc crisp-dsh-start-elapsed" });
+      this.updateStartElapsed();
+      return;
+    }
+
     if (this.status === "connecting") {
       inner.createDiv({ cls: "crisp-dsh-fallback-title", text: t("连接中...", "Connecting...") });
       return;
@@ -1680,6 +1708,12 @@ class CrispDshView extends ItemView {
         cls: "crisp-dsh-fallback-desc",
         text: t("请在终端中启动本地服务，或检查服务端口设置。", "Start the local service in a terminal, or check the server port setting.")
       });
+      if (this.plugin.dshStartError) {
+        inner.createDiv({
+          cls: "crisp-dsh-fallback-desc crisp-dsh-start-error",
+          text: t(`上次启动失败：${this.plugin.dshStartError}`, `Last start failed: ${this.plugin.dshStartError}`)
+        });
+      }
 
       // Command Box
       const codeBox = inner.createDiv({ cls: "crisp-dsh-code-box" });
@@ -1724,6 +1758,12 @@ class CrispDshView extends ItemView {
     const configBtn = actions.createEl("button", { cls: "crisp-dsh-btn-secondary" });
     configBtn.innerHTML = `${ICONS.settings} <span>${t("配置服务地址", "Server settings")}</span>`;
     configBtn.addEventListener("click", () => this.plugin.openSettingsTab());
+  }
+
+  updateStartElapsed() {
+    if (!this.startElapsedEl?.isConnected || !this.plugin.isDshStarting?.()) return;
+    const elapsed = formatElapsed(Date.now() - this.plugin.dshStartedAt);
+    this.startElapsedEl.setText(t(`已用时 ${elapsed}`, `Elapsed ${elapsed}`));
   }
 
   applyZoom() {
@@ -1896,6 +1936,8 @@ class CrispDshView extends ItemView {
   }
 
   updateStatus(status) {
+    // An install can outlast many connection checks; "offline" would look like a failed start.
+    if (status === "offline" && this.plugin.isDshStarting?.()) status = "connecting";
     this.status = status;
     if (this.statusEl && this.statusTextEl) {
       this.statusEl.className = `crisp-dsh-status is-${status}`;
@@ -2124,7 +2166,7 @@ class CrispDshSettingTab extends PluginSettingTab {
 
     new Setting(expContent)
       .setName(t("研究卡片消息上限", "Research card message limit"))
-      .setDesc(t("通过 DSH 官方 session/page 读取的最近逻辑消息数量（1 - 100）", "Number of recent messages read through DSH session/page (1 - 100)"))
+      .setDesc(t("通过 DSH 官方 session/events 读取的最近逻辑消息数量（1 - 100）", "Number of recent messages read through DSH session/events (1 - 100)"))
       .addSlider((slider) =>
         slider
           .setLimits(1, MAX_RESEARCH_CARD_MESSAGE_LIMIT, 1)
@@ -2281,6 +2323,8 @@ module.exports = class CrispDshPlugin extends Plugin {
     this.sessionIndex = new DshSessionIndex();
     this.dshProcess = null;
     this.dshProcessOwned = false;
+    this.dshStartedAt = 0;
+    this.dshStartError = "";
 
     try {
       addIcon(CRISP_DSH_ICON_ID, ICONS.dsh);
@@ -2668,6 +2712,19 @@ module.exports = class CrispDshPlugin extends Plugin {
     }
   }
 
+  isDshStarting() {
+    return Boolean(this.dshStartedAt && this.dshProcess && this.dshProcess.exitCode === null);
+  }
+
+  // Ticks the elapsed time once a second, only while a start is in progress.
+  trackDshStart() {
+    window.clearInterval(this.dshStartTimer);
+    this.dshStartTimer = window.setInterval(() => {
+      if (this.isDshStarting()) this.getActiveDshView()?.updateStartElapsed();
+      else window.clearInterval(this.dshStartTimer);
+    }, 1000);
+  }
+
   async adoptDshStartupUrl(startupUrl) {
     try {
       const normalized = normalizeAllowedServerUrl(
@@ -2745,6 +2802,9 @@ module.exports = class CrispDshPlugin extends Plugin {
 
     this.dshProcess = child;
     this.dshProcessOwned = true;
+    this.dshStartedAt = Date.now();
+    this.dshStartError = "";
+    this.trackDshStart();
     this.getActiveDshView()?.updateStatus("connecting");
     let startupBuffer = "";
     let adoptedStartupUrl = "";
@@ -2753,6 +2813,7 @@ module.exports = class CrispDshPlugin extends Plugin {
       const startupUrl = extractDshStartupUrl(startupBuffer);
       if (startupUrl && startupUrl !== adoptedStartupUrl) {
         adoptedStartupUrl = startupUrl;
+        this.dshStartedAt = 0;
         this.adoptDshStartupUrl(startupUrl).catch(() => {});
       }
     };
@@ -2762,6 +2823,8 @@ module.exports = class CrispDshPlugin extends Plugin {
       if (this.dshProcess !== child) return;
       this.dshProcess = null;
       this.dshProcessOwned = false;
+      this.dshStartedAt = 0;
+      this.dshStartError = error.message;
       if (!silent) new Notice(t(`DSH 服务启动失败: ${error.message}`, `DSH service failed to start: ${error.message}`));
       this.getActiveDshView()?.updateStatus("offline");
     });
@@ -2769,6 +2832,10 @@ module.exports = class CrispDshPlugin extends Plugin {
       if (this.dshProcess !== child) return;
       this.dshProcess = null;
       this.dshProcessOwned = false;
+      if (this.dshStartedAt) {
+        this.dshStartError = dshStartFailureReason(startupBuffer) || t(`退出代码 ${code}`, `exit code ${code}`);
+      }
+      this.dshStartedAt = 0;
       if (code && !silent) new Notice(t(`DSH 服务已退出（代码 ${code}）`, `DSH service exited (code ${code})`));
       this.getActiveDshView()?.updateStatus("offline");
     });
@@ -2782,6 +2849,8 @@ module.exports = class CrispDshPlugin extends Plugin {
     this.dshProcess = null;
     const owned = this.dshProcessOwned;
     this.dshProcessOwned = false;
+    this.dshStartedAt = 0;
+    if (typeof window !== "undefined") window.clearInterval(this.dshStartTimer);
     if (owned && child && !child.killed && child.exitCode === null) {
       child.kill();
     }
@@ -3063,7 +3132,7 @@ module.exports = class CrispDshPlugin extends Plugin {
       await syncElectronCookies(this.settings.serverUrl, response.headers["set-cookie"]);
     }
     if (response?.status && response.status >= 400) {
-      throw new Error(`DSH ${method} HTTP ${response.status}`);
+      throw Object.assign(new Error(`DSH ${method} HTTP ${response.status}`), { status: response.status });
     }
     const result = response?.json?.result;
     if (!result?.ok) {
@@ -3084,7 +3153,14 @@ module.exports = class CrispDshPlugin extends Plugin {
 
   async readDshSessionPage(session, maxMessages) {
     const payload = buildDshSessionPageRequest(session, maxMessages);
-    const value = await this.dshRpc("session/page", payload);
+    let value;
+    try {
+      value = await this.dshRpc("session/events", payload);
+    } catch (error) {
+      // DSH before 0.3.0-rc.3 only has the older session/page, with the same request.
+      if (error.status !== 404) throw error;
+      value = await this.dshRpc("session/page", payload);
+    }
     return value.records || [];
   }
 
@@ -3140,7 +3216,7 @@ module.exports = class CrispDshPlugin extends Plugin {
         Math.min(MAX_DSH_PAGE_MESSAGE_LIMIT, metadata.messageLimit * 4)
       );
     } catch (error) {
-      // Older DSH builds may not expose session/page. Keep export usable by
+      // Older DSH builds may expose neither history endpoint. Keep export usable by
       // falling back to the official ZIP route and applying the same limit.
     }
 
@@ -3167,6 +3243,8 @@ module.exports.__test = {
   buildDshSessionPageRequest,
   parseDshLaunchCommand,
   extractDshStartupUrl,
+  dshStartFailureReason,
+  formatElapsed,
   sessionLogEntryTextFromZip,
   parseSessionLogArchive,
   parseSessionLogText,

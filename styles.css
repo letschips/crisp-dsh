@@ -652,6 +652,17 @@ pre.crisp-dsh-preview.is-before {
   margin-bottom: 16px;
 }
 
+.crisp-dsh-start-elapsed {
+  font-variant-numeric: tabular-nums;
+}
+
+.crisp-dsh-start-error {
+  color: var(--text-error);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+
 /* Command Box */
 .crisp-dsh-code-box {
   display: flex;

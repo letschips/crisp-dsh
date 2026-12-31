@@ -926,3 +926,46 @@ test("ensureLoaded treats the post-login redirect as the same DSH document", () 
   view.ensureLoaded("http://127.0.0.1:3080/?tab=other");
   assert.equal(writes.length, 1);
 });
+
+test("session history uses session/events and falls back to session/page on older DSH only", async () => {
+  const plugin = Object.create(CrispDshPlugin.prototype);
+  const session = { sessionId: "s", projections: { asOfSeq: 3 } };
+  const calls = [];
+  let failure = null;
+  plugin.dshRpc = async (method) => {
+    calls.push(method);
+    if (method === "session/events" && failure) throw Object.assign(new Error("x"), { status: failure });
+    return { records: [method] };
+  };
+  assert.deepEqual(await plugin.readDshSessionPage(session, 5), ["session/events"]);
+  failure = 404;
+  assert.deepEqual(await plugin.readDshSessionPage(session, 5), ["session/page"]);
+  failure = 401;
+  await assert.rejects(plugin.readDshSessionPage(session, 5));
+  assert.deepEqual(calls, ["session/events", "session/events", "session/page", "session/events"]);
+});
+
+test("connection checks during a long install never turn a running start into offline", () => {
+  const { CrispDshView } = CrispDshPlugin.__test;
+  const plugin = Object.create(CrispDshPlugin.prototype);
+  plugin.settings = {};
+  plugin.dshProcess = { exitCode: null };
+  plugin.dshStartedAt = Date.now();
+  const view = new CrispDshView({}, plugin);
+  view.updateStatus("offline");
+  assert.equal(view.status, "connecting");
+  view.updateStatus("auth-required");
+  assert.equal(view.status, "auth-required");
+  plugin.dshProcess.exitCode = 1;
+  view.updateStatus("offline");
+  assert.equal(view.status, "offline");
+});
+
+test("a failed start reports the real cause without npm noise or the launch token", () => {
+  const { dshStartFailureReason, formatElapsed } = CrispDshPlugin.__test;
+  const reason = dshStartFailureReason("npm warn deprecated x\nnpm error code ETIMEDOUT\nnpm error A complete log of this run can be found in: /Users/me/x-debug-0.log\n");
+  assert.equal(reason, "npm error code ETIMEDOUT");
+  assert.doesNotMatch(dshStartFailureReason("Error: http://127.0.0.1:3080/?token=secret"), /secret/);
+  assert.equal(dshStartFailureReason(""), "");
+  assert.equal(formatElapsed(125000), "2:05");
+});
